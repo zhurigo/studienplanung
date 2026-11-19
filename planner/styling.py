@@ -13,6 +13,17 @@ DIM = "\033[2m"        # less important text, like the description under a heade
 RESET = "\033[0m"      # end every coloured or bold text with this
 EMPTY = f"{DIM}{ITALIC}"  # a slot that is still to choose, e.g. "(choose an elective)"
 
+# Group colours in the degree plan
+GROUP_COLOURS = {
+    "Foundation": "\033[38;5;248m",                       # grey
+    "Business Administration": "\033[38;5;68m",           # blue
+    "Business Information Technology": "\033[38;5;228m",  # light yellow
+    "Information Technology": "\033[38;5;210m",           # light red
+    "Student Work": "\033[38;5;150m",                     # light green
+    "Specialisation": "\033[38;5;117m",                   # light blue
+    "Electives": "\033[38;5;147m",                        # light purple
+}
+
 # Headers, lists and boxes all end at this edge
 APP_WIDTH = 70
 

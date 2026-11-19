@@ -16,21 +16,8 @@ Added by Thalita (Plan, US4 + US5):
 """
 
 from planner.prompts import ask_menu, pause, show_menu
-from planner.styling import APP_WIDTH, ARROW, BOLD, EMPTY, LABEL_WIDTH, RESET, ects, fit, show_bullet, show_semester, show_header, show_warning
+from planner.styling import APP_WIDTH, ARROW, BOLD, EMPTY, GROUP_COLOURS, LABEL_WIDTH, RESET, ects, fit, show_bullet, show_semester, show_header, show_warning
 from planner.rules import TOTAL_ECTS
-
-
-# --- Group colours, the same as in the FHNW module overview ---
-
-GROUP_COLOURS = {
-    "Foundation": "\033[38;5;248m",                       # grey
-    "Business Administration": "\033[38;5;68m",           # blue
-    "Business Information Technology": "\033[38;5;228m",  # light yellow
-    "Information Technology": "\033[38;5;210m",           # light red
-    "Student Work": "\033[38;5;150m",                     # light green
-    "Specialisation": "\033[38;5;117m",                   # light blue
-    "Electives": "\033[38;5;147m",                        # light purple
-}
 
 
 # --- Specialisation modules in semesters 6 to 8 (Thalita, US4) ---
