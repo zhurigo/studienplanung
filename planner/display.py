@@ -4,7 +4,7 @@ Showing the degree plan and the specialisations.
 Owner: Angelica (Browse)
 User stories:
   1. See all modules per semester                       (Step 4)
-  2. Filter modules by group, Enter skips the filter    (Step 4)
+  2. Filter modules by group                            (Step 4)
   3. Explore the three specialisations and their details (Step 5)
 
 US1 is implemented here. US2 (the group filter) and US3 (the specialisation
@@ -214,7 +214,7 @@ def show_degree_plan(modules, groups, plan=None, specialisations=None):
     while True:
         print()
         answer = input(
-            f"{ARROW}Choose an option (0-{len(groups)}), or press Enter to skip: "
+            f"{ARROW}Choose an option (0-{len(groups)}): "
         ).strip()
         if answer == "0":
             return

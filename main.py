@@ -18,14 +18,16 @@ Keep this file short. The menu only calls functions from the planner package.
 
 import sys
 
-from planner.choices import choose_specialisation, plan_electives
-from planner.data_loader import DataError
 from planner.display import explore_specialisations, show_degree_plan
+from planner.choices import choose_specialisation, plan_electives
+from planner.rules import show_plan_check, show_roadmap
+from planner.prompts import ask_number, ask_yes_no, show_menu
+from planner.styling import APP_WIDTH, BOLD, DIM, RESET, show_error, show_header, show_success
+
 from planner.models import StudentPlan
 from planner.plan_service import electives_by_category, load_catalogue, load_saved_plan, save_current_plan
-from planner.prompts import ask_number, ask_yes_no, show_menu
-from planner.styling import APP_WIDTH, BOLD, DIM, ITALIC, RESET, show_error, show_header, show_success
-from planner.rules import show_plan_check, show_roadmap
+
+from planner.data_loader import DataError
 from planner.storage import StorageError
 
 
@@ -66,7 +68,7 @@ def show_goodbye():
     width = APP_WIDTH
     print()
     print(f"{BOLD}{'Thanks for using the BIT Study Planner':^{width}}{RESET}")
-    print(f"{DIM}{ITALIC}{'Good luck with your studies at FHNW 🍀':^{width}}{RESET}")
+    print(f"{DIM}{'Good luck with your studies at FHNW 🍀':^{width}}{RESET}")
     print()
 
 
