@@ -7,17 +7,16 @@ User stories:
   2. Filter modules by group                            (Step 4)
   3. Explore the three specialisations and their details (Step 5)
 
-US1 is implemented here. US2 (the group filter) and US3 (the specialisation
-screen) are still to write.
+US1 (show_degree_plan), US2 (filter_by_group) and US3 (explore_specialisations)
+are implemented here.
 
 Added by Thalita (Plan, US4 + US5):
   - the chosen specialisation's modules in semesters 6 to 8 (place_specialisation)
   - the chosen electives in the semester the student picked (place_electives)
 """
 
-from planner.prompts import ask_menu, pause, show_menu
-from planner.styling import APP_WIDTH, ARROW, BOLD, EMPTY, GROUP_COLOURS, LABEL_WIDTH, RESET, ects, fit, show_bullet, show_semester, show_header, show_warning
-from planner.rules import TOTAL_ECTS
+from planner.prompts import ask_menu, pause
+from planner.styling import APP_WIDTH, EMPTY, GROUP_COLOURS, LABEL_WIDTH, RESET, ects, fit, show_bullet, show_semester, show_header
 
 
 # --- Specialisation modules in semesters 6 to 8 (Thalita, US4) ---
@@ -130,7 +129,7 @@ def show_degree_plan(modules, groups, plan=None, specialisations=None):
             longest = len(module.name)
     width = max(31, longest + 3)
 
-    # The ECTS per semester, for the semester headings and the total (Thalita, US5)
+    # The ECTS per semester for the semester headings (Thalita, US5)
     semester_ects = {}
     for semester in range(1, 9):
         semester_ects[semester] = 0
@@ -148,14 +147,12 @@ def show_degree_plan(modules, groups, plan=None, specialisations=None):
             semester_ects[semester] = semester_ects[semester] + 12
 
     show_header("Degree plan")
-    total = 0
     for semester in range(1, 9):
         # Empty line between semesters, not right under the header
         if semester > 1:
             print()
         # The heading with the season and year, e.g. "Semester 3  HS 2027 · 30 ECTS"
         show_semester(semester, f"{semester_label(semester)} · {semester_ects[semester]} ECTS")
-        total = total + semester_ects[semester]
         for module in modules:
             if module.semester == semester:
                 label = shorts.get(module.group, module.group)
@@ -188,36 +185,33 @@ def show_degree_plan(modules, groups, plan=None, specialisations=None):
                 # Nothing chosen: one placeholder row for the 12 ECTS slot, dim italic
                 print(f"  {EMPTY}{'(choose a specialisation)':<{width}}{RESET}{colour}{'Specialisation':<{LABEL_WIDTH}}{RESET}"
                       f"{EMPTY}{ects(12)}{RESET}")
-    print()
-    print(f"{BOLD}Total: {total}/{TOTAL_ECTS} ECTS{RESET}")
 
-    # The group filter, with the same menu and messages as the other screens
-    print()
-    print("Filter by group:")
+
+# --- US2: filter the modules by group ---
+
+def filter_by_group(modules, groups):
+    """US2: let the student pick a group and show only its modules.
+
+    Each module shows its semester, name and ECTS, e.g. 'S3  Enterprise Systems  3 ECTS'.
+    0 goes back without showing anything. After the list, wait for Enter.
+    """
+    # 1. One option per group, with its total ECTS on the right
     options = []
     for group in groups:
-        options.append(group["short"])
-    show_menu(options, "Back")
-    while True:
-        print()
-        answer = input(
-            f"{ARROW}Choose an option (0-{len(groups)}): "
-        ).strip()
-        if answer == "0":
-            return
-        if answer == "":
-            break
-        if answer.isdigit() and 1 <= int(answer) <= len(groups):
-            break
-        show_warning(f"Please enter a number from 0 to {len(groups)}")
-    if answer != "":
-        selected_group = groups[int(answer) -1]
-        print()
-        print(f"{selected_group['name']} ({selected_group['ects']} ECTS)")
-        for module in modules:
-            if module.group == selected_group["name"]:
-                print("  " + fit(f"S{module.semester}  {module.name}", ects(module.ects), APP_WIDTH - 2))
-        pause()
+        options.append((group["name"], f"{group['ects']} ECTS"))
+    show_header("Filter", "Pick a group to see its modules")
+    number = ask_menu(options)
+    if number == 0:
+        return
+
+    # 2. The modules of that group, in the order of the degree plan
+    selected_group = groups[number - 1]
+    show_header(selected_group["name"], f"{selected_group['ects']} ECTS")
+    for module in modules:
+        if module.group == selected_group["name"]:
+            print("  " + fit(f"S{module.semester}  {module.name}", ects(module.ects), APP_WIDTH - 2))
+    pause()
+
 
 def explore_specialisations(specialisations):
     """Show the specialisation and let the student pick one."""
@@ -244,4 +238,4 @@ def explore_specialisations(specialisations):
         print("\nPossible careers:")
         for career in specialisation.careers:
             show_bullet(career)
-        pause() 
+        pause()

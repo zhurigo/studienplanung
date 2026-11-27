@@ -18,7 +18,7 @@ Keep this file short. The menu only calls functions from the planner package.
 
 import sys
 
-from planner.display import show_degree_plan
+from planner.plan_screen import show_plan_screen
 from planner.prompts import ask_number, ask_yes_no, show_menu
 from planner.styling import APP_WIDTH, BOLD, DIM, RESET, show_error, show_header, show_success
 
@@ -127,12 +127,12 @@ def main():
                     show_success("Plan saved to my_plan.json")
             break
 
-        # Open the option chosen 
+        # Open the option chosen
         if choice == 1:
             specialisation_before = plan.specialisation_id
             electives_before = plan.electives.copy()
 
-            show_degree_plan(modules, groups, plan, specialisations)
+            show_plan_screen(plan, modules, groups, specialisations, electives)
 
             if plan.specialisation_id != specialisation_before:
                 unsaved = True
