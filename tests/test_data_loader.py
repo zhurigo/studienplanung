@@ -1,8 +1,8 @@
 """
 Tests for reading the curriculum files.
 
-Alternate flow 11 (docs/app_flow.md §6): a missing or broken file stops
-with the §5 message and no traceback.
+A broken data file (invalid JSON or the wrong structure) stops the
+app with "Could not read data/<file> — stopping" and no traceback.
 
 Run with:  python -m unittest discover tests
 """
@@ -16,7 +16,7 @@ from planner.data_loader import DataError, load_electives, load_modules
 
 
 class DataLoaderErrorTests(unittest.TestCase):
-    """Both failure kinds use the same §5 wording."""
+    """Broken JSON and the wrong structure give the same message."""
 
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()

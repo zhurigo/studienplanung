@@ -13,7 +13,7 @@ from planner.prompts import ask_number, ask_yes_no, pause
 
 
 class PromptWordingTests(unittest.TestCase):
-    """The retry lines match docs/app_flow.md §5, including the period."""
+    """Each helper prints the right message and returns the answer."""
 
     def test_ask_number_rejects_text(self):
         with patch("builtins.input", side_effect=["abc", "3"]):

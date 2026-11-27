@@ -1,7 +1,7 @@
 """
 Tests for the program entry point.
 
-Alternate flow 15 (docs/app_flow.md §6): Ctrl-C / Ctrl-D ends with
+When input ends early (Ctrl-C / Ctrl-D), the app ends with
 the goodbye message and exit code 0, without a traceback.
 
 Run with:  python -m unittest discover tests

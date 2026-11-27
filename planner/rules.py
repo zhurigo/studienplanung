@@ -22,7 +22,10 @@ Both US7 and US9 live in this file.
 """
 
 from planner.prompts import pause
-from planner.styling import APP_WIDTH, EMPTY, LABEL_WIDTH, RESET, ects, show_header, show_semester, show_success, show_warning
+from planner.styling import (
+    APP_WIDTH, EMPTY, LABEL_WIDTH, RESET, ects,
+    show_header, show_semester, show_success, show_warning
+)
 
 # A complete plan needs exactly this many elective ECTS
 # (data/electives.json: info.elective_ects_required)
