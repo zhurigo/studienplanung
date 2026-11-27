@@ -119,6 +119,7 @@ def load_electives():
     except (KeyError, TypeError, AttributeError):
         raise _wrong_shape("electives.json")
 
+
 def load_all():
     """Load everything once at start-up.
 
