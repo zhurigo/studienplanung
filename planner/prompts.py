@@ -29,7 +29,10 @@ def ask_number(prompt, low, high):
             number = int(answer)
             if number >= low and number <= high:
                 return number
-        show_warning(f"Please enter a number from {low} to {high}")
+        if low == high:
+            show_warning(f"Please enter {low}")
+        else:
+            show_warning(f"Please enter a number from {low} to {high}")
 
 
 def ask_yes_no(prompt):
@@ -87,5 +90,9 @@ def ask_menu(options, prompt=None, note=""):
     if note != "":
         print(f"\n{note}")
     if prompt is None:
-        prompt = f"Choose an option (0-{highest}): "
+        # Only 0. Back: there is no range to show
+        if highest == 0:
+            prompt = "Choose an option (0): "
+        else:
+            prompt = f"Choose an option (0-{highest}): "
     return ask_number(prompt, 0, highest)
