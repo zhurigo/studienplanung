@@ -2,74 +2,109 @@
 The menus where the student makes choices.
 
 Owner: Thalita (Plan)
+
 User stories:
-  4. Choose one specialisation, confirm before replacing  (Step 6)
-  5. Add an elective: first pick a category, then a module (Step 7)
-  6. Remove or swap an elective                            (Step 7)
+  3. See a specialisation's details before choosing it      (Step 5)
+  4. Choose one specialisation, confirm before replacing    (Step 6)
+  5. Add an elective: first pick a category, then a module  (Step 7)
+  6. Remove or swap an elective                             (Step 7)
 
-Input to validate:
-  - numbers must be in range, letters are rejected
-  - y/n questions accept only y or n
-  - an elective can't be added twice
-  - elective total can't go above the limit
+US3 and US4 share one view, so they sit together in one section: the list of
+specialisations, then the details of the one picked (show_specialisation_details,
+written by Angelica for US3), then the choice (US4).
 
-The rules themselves (limits, no doubles) live in StudentPlan in models.py.
+Checks:
+  - menu numbers in range, y/n only y or n      (prompts.py)
+  - no duplicate electives, ECTS limit,
+    a free semester in the right season         (StudentPlan in models.py)
+
 This file only asks the questions and shows the answers.
-The input helpers (ask_menu, ask_yes_no) are in prompts.py, the colours and messages in styling.py.
+Colours and messages are in styling.py.
 """
 
-from planner.display import ELECTIVE_SEMESTERS, semester_label
+from planner.display import ELECTIVE_SEMESTERS, place_specialisation, semester_label
 from planner.prompts import ask_menu, ask_yes_no
-from planner.styling import BOX_TEXT_WIDTH, CURRENT, BOLD, DIM, RESET, bullet, ects, fit, wrap, show_box, show_header, show_kept, show_success, show_warning
+from planner.styling import APP_WIDTH, BOX_TEXT_WIDTH, CURRENT, BOLD, DIM, RESET, bullet, ects, fit, wrap, show_box, show_bullet, show_header, show_kept, show_semester, show_success, show_warning
 
-# --- US4: choose a specialisation ---
+
+# --- US3 + US4: specialisation ---
+
+def show_specialisation_details(specialisation):
+    """US3: the focus, modules per semester, total ECTS and careers of one specialisation."""
+    show_header(specialisation.name)
+    print(specialisation.focus)
+
+    placed = place_specialisation(specialisation)
+    total_ects = 0
+    for semester in placed:
+        print()
+        show_semester(semester)
+        for module in placed[semester]:
+            print("  " + fit(module["name"], ects(module["ects"]), APP_WIDTH - 2))
+            total_ects = total_ects + module["ects"]
+    print(f"\nTotal: {total_ects} ECTS")
+
+    print("\nPossible careers:")
+    for career in specialisation.careers:
+        show_bullet(career)
+
 
 def choose_specialisation(plan, specialisations):
-    """Story 4: let the student pick one specialisation for their plan."""
+    """Stories 3 and 4: show the specialisations and their details, and let the student choose one."""
     # 1. Find the name of the current choice (the plan only stores the id)
     current = plan.specialisation_id
     for specialisation in specialisations:
         if specialisation.id == plan.specialisation_id:
             current = specialisation.name
 
-    names = []
-    for specialisation in specialisations:
-        names.append(specialisation.name)
-
-    # Stay in this menu until the student picks a new one or 0
+    # Stay in this menu until the student chooses one or picks 0
     while True:
-        # 2. Show the current choice and the list
-        show_header("Choose specialisation", "Your specialisation fills semesters 6 to 8")
-        # Like the electives box: "Selected" as the title, the choice under it
+        # 2. Show the current choice and the list, the current one in cyan
+        show_header("Specialisation", "Your specialisation fills semesters 6 to 8")
         if current is None:
             show_box("Selected", ["none yet"], center=True)
         else:
             show_box("Selected", [current], center=True)
         print()
 
-        # 3. Ask for a valid number, 0 goes back without changing anything
-        number = ask_menu(names)
+        options = []
+        for specialisation in specialisations:
+            style = ""
+            if specialisation.id == plan.specialisation_id:
+                style = CURRENT
+            options.append((specialisation.name, "", style))
+
+        # 3. Ask for a valid number, 0 goes back to the degree plan
+        number = ask_menu(options)
         if number == 0:
             return
         # lists start at 0, the menu at 1
         choice = specialisations[number - 1]
 
-        # 4. Same as before: say so and ask again
+        # 4. Show its details (US3)
+        show_specialisation_details(choice)
+        print()
+
+        # 5. Already the current one: nothing to choose, only 0. Back
         if plan.specialisation_id == choice.id:
-            show_warning(f"{choice.name} is already your specialisation")
-        else:
-            break
+            print(f"{CURRENT}This is your specialisation{RESET}")
+            ask_menu([])
+            continue
 
-    # 5. A different one is already chosen: confirm before replacing
-    if current is not None:
-        replace = ask_yes_no(f"Replace it with {choice.name}?")
-        if not replace:
-            show_kept(f"Kept {current}")
-            return
+        # 6. Choose it, or 0 goes back to the list
+        if ask_menu(["Choose as specialisation"]) == 0:
+            continue
 
-    # 6. Save the choice in the plan
-    plan.choose_specialisation(choice.id)
-    show_success(f"Specialisation set to {BOLD}{choice.name}{RESET}")
+        # 7. A different one is already chosen: confirm before replacing (US4 AC3)
+        if current is not None:
+            if not ask_yes_no(f"Replace {current} with {choice.name}?"):
+                show_kept(f"Kept {current}")
+                continue
+
+        # 8. Save the choice in the plan
+        plan.choose_specialisation(choice.id)
+        show_success(f"Specialisation set to {BOLD}{choice.name}{RESET}")
+        return
 
 
 # --- US5 + US6: plan electives ---

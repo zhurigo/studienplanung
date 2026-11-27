@@ -2,21 +2,25 @@
 Showing the degree plan and the specialisations.
 
 Owner: Angelica (Browse)
+
 User stories:
   1. See all modules per semester                       (Step 4)
   2. Filter modules by group                            (Step 4)
-  3. Explore the three specialisations and their details (Step 5)
+  3. See a specialisation's details                     (Step 5)
 
-US1 (show_degree_plan), US2 (filter_by_group) and US3 (explore_specialisations)
-are implemented here.
+US1 (show_degree_plan) and US2 (filter_by_group) are here.
+US3 (show_specialisation_details) is in choices.py, next to choose_specialisation,
+so both specialisation parts are in one place.
 
-Added by Thalita (Plan, US4 + US5):
-  - the chosen specialisation's modules in semesters 6 to 8 (place_specialisation)
-  - the chosen electives in the semester the student picked (place_electives)
+Added by Thalita (Plan), so the degree plan shows the student's choices:
+  - US4: the chosen specialisation's modules in semesters 6 to 8  (place_specialisation)
+  - US5: the chosen electives in the semester the student picked  (place_electives)
+  - US5: semester names like 'HS 2027'                            (semester_label)
+  - US5: the elective ECTS still free per semester                (free_elective_ects)
 """
 
 from planner.prompts import ask_menu, pause
-from planner.styling import APP_WIDTH, EMPTY, GROUP_COLOURS, LABEL_WIDTH, RESET, ects, fit, show_bullet, show_semester, show_header
+from planner.styling import APP_WIDTH, EMPTY, GROUP_COLOURS, LABEL_WIDTH, RESET, ects, fit, show_semester, show_header
 
 
 # --- Specialisation modules in semesters 6 to 8 (Thalita, US4) ---
@@ -211,31 +215,3 @@ def filter_by_group(modules, groups):
         if module.group == selected_group["name"]:
             print("  " + fit(f"S{module.semester}  {module.name}", ects(module.ects), APP_WIDTH - 2))
     pause()
-
-
-def explore_specialisations(specialisations):
-    """Show the specialisation and let the student pick one."""
-    names = []
-    for specialisation in specialisations:
-        names.append(specialisation.name)
-    while True:
-        show_header("Explore specialisations")
-        number = ask_menu(names)
-        if number == 0:
-            return
-        specialisation = specialisations[number -1]
-        show_header(specialisation.name)
-        print(specialisation.focus)
-        placed = place_specialisation(specialisation)
-        total_ects = 0
-        for semester in placed:
-            print()
-            show_semester(semester)
-            for module in placed[semester]:
-                print("  " + fit(module["name"], ects(module["ects"]), APP_WIDTH - 2))
-                total_ects = total_ects + module["ects"]
-        print(f"\nTotal: {total_ects} ECTS")
-        print("\nPossible careers:")
-        for career in specialisation.careers:
-            show_bullet(career)
-        pause()
