@@ -3,43 +3,33 @@ BIT Study Planner - start of the program.
 
 Run with:  python main.py
 
-Owner: whole team (set up together in CW 42)
+Owner: whole team
 
 What goes here:
   - Show the welcome message                          (Step 1)
   - Load the data files through planner/plan_service   (Step 1)
   - Ask whether to load a saved plan                  (Step 2)
-  - Main menu loop: show options 0-7, read the choice,
+  - Main menu loop: show options 0-2, read the choice,
     call the matching function, repeat until 0        (Step 3)
-  - On exit: offer to save unsaved changes            (Step 11)
+  - On exit: offer to save unsaved changes            (Step 4)
 
 Keep this file short. The menu only calls functions from the planner package.
 """
 
 import sys
 
-from planner.display import explore_specialisations, show_degree_plan
-from planner.choices import choose_specialisation, plan_electives
-from planner.rules import show_plan_check, show_roadmap
+from planner.display import show_degree_plan
 from planner.prompts import ask_number, ask_yes_no, show_menu
 from planner.styling import APP_WIDTH, BOLD, DIM, RESET, show_error, show_header, show_success
 
 from planner.models import StudentPlan
-from planner.plan_service import electives_by_category, load_catalogue, load_saved_plan, save_current_plan
+from planner.plan_service import load_catalogue, load_saved_plan, save_current_plan
 
 from planner.data_loader import DataError
 from planner.storage import StorageError
 
 
 # --- Helpers ---
-
-def count_items(items):
-    """Count the items in a list, one by one."""
-    total = 0
-    for item in items:
-        total = total + 1
-    return total
-
 
 def plan_summary(plan, specialisations):
     """One line describing a loaded plan (US8 AC2)."""
@@ -65,10 +55,9 @@ def plan_summary(plan, specialisations):
 
 
 def show_goodbye():
-    width = APP_WIDTH
     print()
-    print(f"{BOLD}{'Thanks for using the BIT Study Planner':^{width}}{RESET}")
-    print(f"{DIM}{'Good luck with your studies at FHNW 🍀':^{width}}{RESET}")
+    print(f"{BOLD}{'Thanks for using the BIT Study Planner':^{APP_WIDTH}}{RESET}")
+    print(f"{DIM}{'Good luck with your studies at FHNW 🍀':^{APP_WIDTH}}{RESET}")
     print()
 
 
@@ -79,11 +68,6 @@ def show_main_menu():
     show_header("Main menu")
     options = [
         "View degree plan",
-        "Explore specialisations",
-        "Choose specialisation",
-        "Plan electives",
-        "Check my plan",
-        "Roadmap",
         "Save plan",
     ]
     return show_menu(options, "Exit")
@@ -111,7 +95,7 @@ def main():
         show_error(error)
         sys.exit(1)
     print()
-    print(f"Loaded {count_items(modules)} modules, {count_items(specialisations)} specialisations and {count_items(electives)} electives")
+    print(f"Loaded {len(modules)} modules, {len(specialisations)} specialisations and {len(electives)} electives")
 
     # Step 2: offer to load a saved plan (US8)
     try:
@@ -143,26 +127,18 @@ def main():
                     show_success("Plan saved to my_plan.json")
             break
 
-        # Open the option the student chose
+        # Open the option chosen 
         if choice == 1:
+            specialisation_before = plan.specialisation_id
+            electives_before = plan.electives.copy()
+
             show_degree_plan(modules, groups, plan, specialisations)
+
+            if plan.specialisation_id != specialisation_before:
+                unsaved = True
+            if plan.electives != electives_before:
+                unsaved = True
         elif choice == 2:
-            explore_specialisations(specialisations)
-        elif choice == 3:
-            before = plan.specialisation_id
-            choose_specialisation(plan, specialisations)
-            if plan.specialisation_id != before:
-                unsaved = True
-        elif choice == 4:
-            before = plan.electives.copy()
-            plan_electives(plan, electives_by_category(electives))
-            if plan.electives != before:
-                unsaved = True
-        elif choice == 5:
-            show_plan_check(plan, specialisations, electives)
-        elif choice == 6:
-            show_roadmap(plan, modules, groups, specialisations)
-        elif choice == 7:
             try:
                 save_current_plan(plan)
             except StorageError as error:
