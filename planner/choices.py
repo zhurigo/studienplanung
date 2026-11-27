@@ -109,11 +109,16 @@ def choose_specialisation(plan, specialisations):
 
 # --- US5 + US6: plan electives ---
 
-def ects_bar(plan):
-    """A second message line with one block per ECTS, e.g. '   ▰▰▰▰▰▰▰▰▰▱▱▱  9/12 ECTS'.
-    Indented 3 spaces, so it lines up under the text after the emoji."""
-    used = plan.total_elective_ects()
-    return f"\n   {'▰' * used}{'▱' * plan.ects_left()}  {used}/12 ECTS"
+def term(semester):
+    """The semester with its term, e.g. 3 -> 'S3 · HS 2027'."""
+    return f"S{semester} · {semester_label(semester)}"
+
+
+def ects_note(plan, detail=""):
+    """A dim second message line with the new total, e.g. '   S6 · FS 2029 · 9/12 ECTS selected'."""
+    if detail != "":
+        detail = detail + " · "
+    return f"\n   {DIM}{detail}{plan.total_elective_ects()}/12 ECTS selected{RESET}"
 
 
 def selected_line(plan):
@@ -148,8 +153,7 @@ def show_selected(plan):
     colour = GROUP_COLOURS["Electives"]
     for elective in electives_by_semester(plan):
         semester = plan.semester_of(elective.id)
-        label = f"S{semester} · {semester_label(semester)}"
-        show_row(elective.name, label, elective.ects, colour)
+        show_row(elective.name, term(semester), elective.ects, colour)
 
 
 def chosen_options(plan):
@@ -290,7 +294,7 @@ def try_to_add(plan, elective):
 
     # 5. Add it and show the new counter
     plan.add_elective(elective, semester)
-    show_success(f"Added {elective.name} to semester {semester}{ects_bar(plan)}")
+    show_success(f"Added {BOLD}{elective.name}{RESET}{ects_note(plan, term(semester))}")
 
 
 # --- US5: pick the semester of an elective ---
@@ -358,7 +362,7 @@ def remove_elective(plan):
     elective = electives_by_semester(plan)[number - 1]
     semester = plan.semester_of(elective.id)
     plan.remove_elective(elective.id)
-    show_success(f"Removed {elective.name} from semester {semester}{ects_bar(plan)}")
+    show_success(f"Removed {BOLD}{elective.name}{RESET}{ects_note(plan, term(semester))}")
 
 
 def offer_swap(plan, elective):
@@ -398,10 +402,10 @@ def offer_swap(plan, elective):
 
     # 6. Swap them and show the new counter. One line for the elective that left
     #    and one for the new one, indented like the counter, the semesters lined up
-    old_where = where(plan, old)
+    old_term = term(plan.semester_of(old.id))
     width = max(len(old.name), len(elective.name))
     plan.remove_elective(old.id)
     plan.add_elective(elective, semester)
-    out_line = f"\n   - {old.name:<{width}}   {old_where}"
-    in_line = f"\n   + {elective.name:<{width}}   S{semester}"
-    show_success(f"Swapped electives{out_line}{in_line}{ects_bar(plan)}")
+    out_line = f"\n   - {old.name:<{width}}   {old_term}"
+    in_line = f"\n   + {elective.name:<{width}}   {term(semester)}"
+    show_success(f"Swapped electives{out_line}{in_line}{ects_note(plan)}")
