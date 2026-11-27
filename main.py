@@ -18,9 +18,11 @@ Keep this file short. The menu only calls functions from the planner package.
 
 import sys
 
+from planner.choices import electives_by_semester
+from planner.display import semester_label
 from planner.plan_screen import show_plan_screen
 from planner.prompts import ask_number, ask_yes_no, show_menu
-from planner.styling import APP_WIDTH, BOLD, DIM, RESET, show_error, show_header, show_success
+from planner.styling import APP_WIDTH, BOLD, DIM, LABEL_WIDTH, RESET, ects, fit, show_error, show_header, show_success
 
 from planner.models import StudentPlan
 from planner.plan_service import load_catalogue, load_saved_plan, save_current_plan
@@ -32,25 +34,31 @@ from planner.storage import StorageError
 # --- Helpers ---
 
 def plan_summary(plan, specialisations):
-    """One line describing a loaded plan (US8 AC2)."""
-    name = "no specialisation"
+    """The loaded plan under the success message (US8 AC2): the specialisation,
+    then the electives with their ECTS, in a label column like the degree plan."""
+    name = f"{DIM}none yet{RESET}"
     for specialisation in specialisations:
         if specialisation.id == plan.specialisation_id:
             name = specialisation.name
 
-    ects = 0
+    total_ects = 0
     for elective in plan.electives:
-        ects = ects + elective.ects
+        total_ects = total_ects + elective.ects
 
-    indent = "     "
-    summary = "Plan loaded"
-    summary = summary + f"\n\n{indent}Specialisation: {name}"
+    indent = "   "
+    
+    summary = "Plan loaded\n"
+    summary = summary + f"\n{indent}{DIM}{'Specialisation:':<{LABEL_WIDTH}}{RESET}{name}"
     if plan.electives == []:
-        summary = summary + f"\n{indent}Electives: none"
+        summary = summary + f"\n{indent}{DIM}{'Electives:':<{LABEL_WIDTH}}{RESET}{DIM}none yet{RESET}"
     else:
-        summary = summary + f"\n{indent}Electives ({ects}/12 ECTS):"
-        for elective in plan.electives:
-            summary = summary + f"\n{indent}  • {elective.name} ({elective.ects} ECTS)"
+        summary = summary + f"\n{indent}{DIM}{'Electives:':<{LABEL_WIDTH}}{RESET}{total_ects}/12 ECTS\n"
+
+        width = APP_WIDTH - len(indent) - 2
+        for elective in electives_by_semester(plan):
+            semester = plan.semester_of(elective.id)
+            term = f"S{semester} · {semester_label(semester)}"
+            summary = summary + f"\n{indent}  {fit(elective.name, f'{term:<{LABEL_WIDTH}}{ects(elective.ects)}', width)}"
     return summary
 
 
