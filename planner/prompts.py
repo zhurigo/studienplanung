@@ -10,7 +10,7 @@ Menus (built on the basic questions):
   show_menu    print a numbered list with 0 at the bottom (Back or Exit)
   ask_menu     show_menu with 0. Back, then ask for a number
 
-The colours, headers, boxes and messages are in styling.py
+The colours, headers and messages are in styling.py
 The error messages live only here, so the wording is the same in every menu.
 """
 
@@ -57,7 +57,7 @@ def show_menu(options, last_option):
 
     An option is a text, or a tuple that is fitted to the app's width:
       (left, right)               right text against the right edge
-      (left, right, style)        the whole line in a colour, e.g. CURRENT
+      (left, right, style)        the whole line in a style, e.g. DIM
       (left, right, style, note)  plus a dim second line, e.g. the campus
     """
     # Numbers are right-aligned to the widest one, so " 9." and "10." line up
@@ -81,9 +81,11 @@ def show_menu(options, last_option):
     return number
 
 
-def ask_menu(options, prompt=None):
+def ask_menu(options, prompt=None, note=""):
     """Show options with 0. Back and ask for one."""
     highest = show_menu(options, "Back")
+    if note != "":
+        print(f"\n{note}")
     if prompt is None:
         prompt = f"Choose an option (0-{highest}): "
     return ask_number(prompt, 0, highest)

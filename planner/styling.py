@@ -1,16 +1,15 @@
 """
-The look of every screen: colours, widths, headers, boxes and messages
+The look of every screen: colours, widths, headers and messages
 """
 
 
 # --- Colours ---
 
-CURRENT = "\033[36m"   # cyan: the current choice, electives already in the plan
-SUCCESS = "\033[32m"   # green: the ❯❯ arrow
+SUCCESS = "\033[32m"      # green: the ❯❯ arrow
 BOLD = "\033[1m"
 ITALIC = "\033[3m"
-DIM = "\033[2m"        # less important text, like the description under a header
-RESET = "\033[0m"      # end every coloured or bold text with this
+DIM = "\033[2m"           # less important text, like the description under a header
+RESET = "\033[0m"         # end every coloured or bold text with this
 EMPTY = f"{DIM}{ITALIC}"  # a slot that is still to choose, e.g. "(choose an elective)"
 
 # Group colours in the degree plan
@@ -24,8 +23,8 @@ GROUP_COLOURS = {
     "Electives": "\033[38;5;147m",                        # light purple
 }
 
-# Headers, lists and boxes all end at this edge
-APP_WIDTH = 70
+# Headers and lists all end at this edge
+APP_WIDTH = 75
 
 # In front of every question
 ARROW = f"{SUCCESS}❯❯{RESET} "
@@ -35,6 +34,7 @@ WARNING_MARK = "❗️ "
 SUCCESS_MARK = "✅ "
 KEPT_MARK = "🔒 "
 ERROR_MARK = "❌ "
+NOTE_MARK = "⚠️  "
 
 
 # Group label column in the degree plan and the roadmap, e.g. "Business Admin."
@@ -45,6 +45,9 @@ LABEL_WIDTH = 16
 
 def fit(left, right="", width=APP_WIDTH):
     """Left text, then right text against the right edge, e.g. fit("Italian A1", "3 ECTS")"""
+    # Nothing on the right: no spaces to fill, so the line doesn't end in blanks
+    if right == "":
+        return left
     space = width - len(left) - len(right)
     # At least one space, so long text never touches the right side
     if space < 1:
@@ -83,6 +86,11 @@ def show_bullet(left, right="", style=""):
     print(f"  {style}{bullet(left, right, APP_WIDTH - 2)}{RESET}")
 
 
+def selected(name, right=""):
+    """A menu option for something already in the plan, e.g. selected"""
+    return (name + " ✓", right, DIM)
+
+
 # --- Headers ---
 
 def show_header(title, description=""):
@@ -110,26 +118,6 @@ def show_semester(semester, detail=""):
     else:
         print(f"{BOLD}Semester {semester}{RESET}  {DIM}{detail}{RESET}")
     print()
-
-
-# --- Boxes ---
-
-BOX_WIDTH = 62                  # inside the borders, fits the longest elective row
-BOX_TEXT_WIDTH = BOX_WIDTH - 2  # without the space on each side, use it with fit
-
-
-def show_box(title, body, center=False):
-    """A centered box: bold title, empty line, then one line per item in body centers the body too"""
-    margin = " " * ((APP_WIDTH - BOX_WIDTH - 2) // 2)
-    print(f"{margin}╭{'─' * BOX_WIDTH}╮")
-    print(f"{margin}│ {BOLD}{title:^{BOX_TEXT_WIDTH}}{RESET} │")
-    print(f"{margin}│ {'':<{BOX_TEXT_WIDTH}} │")
-    for line in body:
-        if center:
-            print(f"{margin}│ {line:^{BOX_TEXT_WIDTH}} │")
-        else:
-            print(f"{margin}│ {line:<{BOX_TEXT_WIDTH}} │")
-    print(f"{margin}╰{'─' * BOX_WIDTH}╯")
 
 
 # --- Messages ---

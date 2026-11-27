@@ -23,59 +23,55 @@ Colours and messages are in styling.py.
 """
 
 from planner.display import ELECTIVE_SEMESTERS, place_specialisation, semester_label
-from planner.prompts import ask_menu, ask_yes_no
-from planner.styling import APP_WIDTH, BOX_TEXT_WIDTH, CURRENT, BOLD, DIM, RESET, bullet, ects, fit, wrap, show_box, show_bullet, show_header, show_kept, show_semester, show_success, show_warning
+from planner.prompts import ask_menu, ask_yes_no, pause
+from planner.styling import APP_WIDTH, BOLD, DIM, NOTE_MARK, RESET, ects, fit, wrap, show_bullet, show_header, show_kept, selected, show_semester, show_success, show_warning
 
 
 # --- US3 + US4: specialisation ---
 
 def show_specialisation_details(specialisation):
-    """US3: the focus, modules per semester, total ECTS and careers of one specialisation."""
-    show_header(specialisation.name)
-    print(specialisation.focus)
+    """US3: the focus, the modules per semester and the careers of one specialisation."""
+    show_header(specialisation.name, wrap(specialisation.focus))
 
+    # 1. The modules, sorted into semesters 6 to 8 by place_specialisation (display.py)
     placed = place_specialisation(specialisation)
-    total_ects = 0
     for semester in placed:
-        print()
         show_semester(semester)
         for module in placed[semester]:
             print("  " + fit(module["name"], ects(module["ects"]), APP_WIDTH - 2))
-            total_ects = total_ects + module["ects"]
-    print(f"\nTotal: {total_ects} ECTS")
+        print()
 
-    print("\nPossible careers:")
+    # 2. The careers it leads to
+    print(f"{BOLD}Possible careers:{RESET}\n")
     for career in specialisation.careers:
         show_bullet(career)
 
 
 def choose_specialisation(plan, specialisations):
-    """Stories 3 and 4: show the specialisations and their details, and let the student choose one."""
+    """US3 + US4: list the specialisations, show the details of the one picked,
+    and let the student choose it."""
     # 1. Find the name of the current choice (the plan only stores the id)
-    current = plan.specialisation_id
+    current = None
     for specialisation in specialisations:
         if specialisation.id == plan.specialisation_id:
             current = specialisation.name
 
     # Stay in this menu until the student chooses one or picks 0
     while True:
-        # 2. Show the current choice and the list, the current one in cyan
-        show_header("Specialisation", "Your specialisation fills semesters 6 to 8")
-        if current is None:
-            show_box("Selected", ["none yet"], center=True)
-        else:
-            show_box("Selected", [current], center=True)
-        print()
-
+        # 2. Show the current choice and the list, the current one marked as selected
+        show_header("Specialisation", "Your specialisation fills semesters 6 to 8 with 30 ECTS.\nPick one to see its modules and careers, then choose it.")
         options = []
         for specialisation in specialisations:
-            style = ""
             if specialisation.id == plan.specialisation_id:
-                style = CURRENT
-            options.append((specialisation.name, "", style))
+                options.append(selected(specialisation.name))
+            else:
+                options.append(specialisation.name)
 
         # 3. Ask for a valid number, 0 goes back to the degree plan
-        number = ask_menu(options)
+        note = ""
+        if current is None:
+            note = f"{NOTE_MARK}No specialisation chosen yet"
+        number = ask_menu(options, note=note)
         if number == 0:
             return
         # lists start at 0, the menu at 1
@@ -85,10 +81,10 @@ def choose_specialisation(plan, specialisations):
         show_specialisation_details(choice)
         print()
 
-        # 5. Already the current one: nothing to choose, only 0. Back
-        if plan.specialisation_id == choice.id:
-            print(f"{CURRENT}This is your specialisation{RESET}")
-            ask_menu([])
+        # 5. Already the current one: nothing to choose
+        if choice.id == plan.specialisation_id:
+            print("✅ This is your specialisation")
+            pause()
             continue
 
         # 6. Choose it, or 0 goes back to the list
@@ -117,7 +113,7 @@ def ects_bar(plan):
 
 
 def selected_line(plan):
-    """The counter text, e.g. 'Selected: 6/12 ECTS', for the box title and the remove screen."""
+    """The counter text, e.g. 'Selected: 6/12 ECTS', for the plan electives and the remove screen."""
     return f"Selected: {plan.total_elective_ects()}/12 ECTS"
 
 
@@ -137,16 +133,16 @@ def electives_by_semester(plan):
 
 
 def show_selected(plan):
-    """The counter, then the chosen electives with their semester, in a centered box."""
-    # Nothing chosen yet: a message instead of "Selected: 0/12 ECTS"
+    """The counter, then the chosen electives sorted by semester."""
+    # 1. Nothing chosen yet: a note instead of "Selected: 0/12 ECTS"
     if plan.electives == []:
-        show_box("No electives selected yet", [])
+        print(f"{NOTE_MARK}No electives selected yet")
         return
 
-    rows = []
+    # 2. The counter, then one line per elective: semester, name and ECTS
+    print(f"{BOLD}{selected_line(plan)}{RESET}\n")
     for elective in electives_by_semester(plan):
-        rows.append(bullet(elective.name, f"{where(plan, elective):<4}{ects(elective.ects)}", BOX_TEXT_WIDTH))
-    show_box(selected_line(plan), rows)
+        print("  " + fit(f"{where(plan, elective)}  {elective.name}", ects(elective.ects), APP_WIDTH - 2))
 
 
 def chosen_options(plan):
@@ -233,7 +229,7 @@ def campus_codes(elective):
 
 def ask_elective(plan, electives, title, description):
     """Ask for one of the electives, one line each: name, ECTS, HS/FS and campus.
-    Electives already in the plan get the "current" colour. Returns it, or None for back."""
+    Electives already in the plan are dim with a ✓. Returns it, or None for back."""
     # 1. The campus column is as wide as the longest campus in this list
     campus_width = len("Campus")
     for elective in electives:
@@ -242,10 +238,11 @@ def ask_elective(plan, electives, title, description):
     # 2. One line per elective, the columns line up under the dim column names
     options = []
     for elective in electives:
-        style = ""
+        columns = f"{elective.ects:<4}  {elective.semester:<5}  {campus_codes(elective):<{campus_width}}"
         if plan.has_elective(elective.id):
-            style = CURRENT
-        options.append((elective.name, f"{elective.ects:<4}  {elective.semester:<5}  {campus_codes(elective):<{campus_width}}", style))
+            options.append(selected(elective.name, columns))
+        else:
+            options.append((elective.name, columns))
     show_header(title, description + "\n" + CAMPUS_LEGEND)
     columns = "ECTS  Term   " + "Campus".ljust(campus_width)
     print(f"{DIM}{fit('', columns)}{RESET}")
