@@ -81,6 +81,12 @@ def bullet(left, right="", width=APP_WIDTH):
     return "• " + fit(left, right, width - 2)
 
 
+def show_row(name, label, value, colour="", style=""):
+    """The name column fills the rest of the row, so the table is as wide as the header"""
+    width = APP_WIDTH - 2 - LABEL_WIDTH - len(ects(0))
+    print(f"  {style}{name:<{width}}{RESET}{colour}{label:<{LABEL_WIDTH}}{RESET}{style}{ects(value)}{RESET}")
+
+
 def show_bullet(left, right="", style=""):
     """Print an indented bullet line as wide as the app. style colours the whole line"""
     print(f"  {style}{bullet(left, right, APP_WIDTH - 2)}{RESET}")

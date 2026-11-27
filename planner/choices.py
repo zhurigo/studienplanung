@@ -24,7 +24,7 @@ Colours and messages are in styling.py.
 
 from planner.display import ELECTIVE_SEMESTERS, place_specialisation, semester_label
 from planner.prompts import ask_menu, ask_yes_no, pause
-from planner.styling import APP_WIDTH, BOLD, DIM, NOTE_MARK, RESET, ects, fit, wrap, show_bullet, show_header, show_kept, selected, show_semester, show_success, show_warning
+from planner.styling import BOLD, DIM, GROUP_COLOURS, NOTE_MARK, RESET, ects, fit, wrap, show_bullet, show_header, show_kept, show_row, selected, show_semester, show_success, show_warning
 
 
 # --- US3 + US4: specialisation ---
@@ -34,11 +34,15 @@ def show_specialisation_details(specialisation):
     show_header(specialisation.name, wrap(specialisation.focus))
 
     # 1. The modules, sorted into semesters 6 to 8 by place_specialisation (display.py)
+    colour = GROUP_COLOURS["Specialisation"]
     placed = place_specialisation(specialisation)
     for semester in placed:
-        show_semester(semester)
+        semester_ects = 0
         for module in placed[semester]:
-            print("  " + fit(module["name"], ects(module["ects"]), APP_WIDTH - 2))
+            semester_ects = semester_ects + module["ects"]
+        show_semester(semester, f"{semester_label(semester)} · {semester_ects} ECTS")
+        for module in placed[semester]:
+            show_row(module["name"], "Specialisation", module["ects"], colour)
         print()
 
     # 2. The careers it leads to
@@ -141,8 +145,11 @@ def show_selected(plan):
 
     # 2. The counter, then one line per elective: semester, name and ECTS
     print(f"{BOLD}{selected_line(plan)}{RESET}\n")
+    colour = GROUP_COLOURS["Electives"]
     for elective in electives_by_semester(plan):
-        print("  " + fit(f"{where(plan, elective)}  {elective.name}", ects(elective.ects), APP_WIDTH - 2))
+        semester = plan.semester_of(elective.id)
+        label = f"S{semester} · {semester_label(semester)}"
+        show_row(elective.name, label, elective.ects, colour)
 
 
 def chosen_options(plan):
