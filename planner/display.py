@@ -27,18 +27,16 @@ from planner.styling import APP_WIDTH, EMPTY, GROUP_COLOURS, LABEL_WIDTH, RESET,
 
 def place_specialisation(specialisation):
     """Sort the specialisation modules into semesters 6, 7 and 8.
-
-    Part-time starts in autumn, so semester 7 is autumn and 6 and 8 are spring.
-    Autumn modules go in 7. Spring modules fill 6 up to 12 ECTS, the rest go in 8.
-    """
+    Autumn modules go in 7 (HS). Spring modules fill 6 (FS) up to 12 ECTS, the rest go in 8 (FS)."""
     placed = {6: [], 7: [], 8: []}
-    spring_ects = 0
+    semester_6_ects = 0
     for module in specialisation.modules:
         if module["semester"] == "autumn":
             placed[7].append(module)
-        elif spring_ects + module["ects"] <= 12:
+        # Spring: semester 6 while it still fits, then semester 8
+        elif semester_6_ects + module["ects"] <= 12:
             placed[6].append(module)
-            spring_ects = spring_ects + module["ects"]
+            semester_6_ects = semester_6_ects + module["ects"]
         else:
             placed[8].append(module)
     return placed
@@ -46,17 +44,10 @@ def place_specialisation(specialisation):
 
 # --- Semester names (Thalita, US5) ---
 
-# Part-time starts in autumn 2026 (data/modules.json: academic_year)
-START_YEAR = 2026
-
-# The semesters where the electives go
-ELECTIVE_SEMESTERS = [3, 4, 5, 6]
-
-
 def semester_label(semester):
     """The season and year of a semester, e.g. 3 -> 'HS 2027', 4 -> 'FS 2028'.
-    Odd semesters are autumn (HS), even ones spring (FS)."""
-    year = START_YEAR + semester // 2
+    Odd semesters are autumn (HS), even ones spring (FS). Part-time starts in autumn 2026."""
+    year = 2026 + semester // 2
     if semester % 2 == 1:
         return f"HS {year}"
     return f"FS {year}"
@@ -64,25 +55,34 @@ def semester_label(semester):
 
 # --- Chosen electives in semesters 3 to 6 (Thalita, US5) ---
 
+# The semesters where the electives go, also used in choices.py
+ELECTIVE_SEMESTERS = [3, 4, 5, 6]
+
+
 def place_electives(plan):
-    """Sort the chosen electives into semesters 3 to 6, each in the semester
-    the student picked for it."""
+    """Sort the chosen electives into the semester the student picked for each.
+    Returns the electives and the ECTS per semester."""
     placed = {3: [], 4: [], 5: [], 6: []}
-    ects = {3: 0, 4: 0, 5: 0, 6: 0}
+    ects_per_semester = {3: 0, 4: 0, 5: 0, 6: 0}
     for elective in plan.electives:
         semester = plan.semester_of(elective.id)
         placed[semester].append(elective)
-        ects[semester] = ects[semester] + elective.ects
-    return placed, ects
+        ects_per_semester[semester] = ects_per_semester[semester] + elective.ects
+    return placed, ects_per_semester
 
 
-def free_elective_ects(ects, ects_left):
+def free_elective_ects(ects_per_semester, ects_left):
     """How many elective ECTS are still free in each semester 3 to 6.
     The module overview has one 3-ECTS elective slot per semester, so this fills
     the semesters with less than 3 ECTS, until ects_left is used up."""
     free = {}
     for semester in ELECTIVE_SEMESTERS:
-        empty = min(max(3 - ects[semester], 0), ects_left)
+        # What the slot still needs, never below 0 and never more than is left
+        empty = 3 - ects_per_semester[semester]
+        if empty < 0:
+            empty = 0
+        if empty > ects_left:
+            empty = ects_left
         free[semester] = empty
         ects_left = ects_left - empty
     return free
@@ -118,20 +118,8 @@ def show_degree_plan(modules, groups, plan=None, specialisations=None):
                 placed = place_specialisation(specialisation)
                 chosen = True
 
-    # All names in the plan, to find the longest one
-    names = []
-    for module in modules:
-        names.append(module.name)
-    for semester in placed:
-        for module in placed[semester]:
-            names.append(module["name"])
-
-    # Wide enough for the longest module name, never narrower than 31.
-    longest = 0
-    for module in modules:
-        if len(module.name) > longest:
-            longest = len(module.name)
-    width = max(31, longest + 3)
+    # The name column fills the rest of the row, so the table is as wide as the header
+    width = APP_WIDTH - 2 - LABEL_WIDTH - len(ects(0))
 
     # The ECTS per semester for the semester headings (Thalita, US5)
     semester_ects = {}
