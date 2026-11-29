@@ -57,6 +57,9 @@ class Elective:
 
 # --- The student's choices ---
 
+# max 6 ECTS of electives per semester
+MAX_ELECTIVE_ECTS_PER_SEMESTER = 6
+
 # any semester except the first, if the term (HS/FS) fits
 ELECTIVE_SEMESTERS = list(range(2, 9))
 
@@ -114,6 +117,18 @@ class StudentPlan:
         if elective_id in self.elective_semesters:
             return self.elective_semesters[elective_id]
         return None
+
+    def semester_elective_ects(self, semester, without=None):
+        """Elective ECTS in this semester, not counting the one swapped out."""
+        total = 0
+        for elective in self.electives:
+            if elective is not without and self.semester_of(elective.id) == semester:
+                total = total + elective.ects
+        return total
+
+    def fits_semester(self, elective, semester, without=None):
+        """True if the elective still fits in the semester's ECTS limit."""
+        return self.semester_elective_ects(semester, without) + elective.ects <= MAX_ELECTIVE_ECTS_PER_SEMESTER
 
     def fill_missing_semesters(self):
         """Give every elective without a semester the first free one of its season,

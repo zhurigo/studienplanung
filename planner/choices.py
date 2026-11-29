@@ -168,7 +168,9 @@ def plan_electives(plan, electives_by_category):
     """Stories 5 and 6: add, move or remove electives until the student picks 0."""
     while True:
         # 1. Show the counter
-        show_header("Plan electives", "Must add up to 12 ECTS. Swap one if it doesn't fit")
+        show_header("Plan electives", "12 ECTS in total, at most 6 ECTS per semester.\n"
+                    "Any semester from 2 to 8 in the elective's term (HS or FS).\n"
+                    "Swap one if it doesn't fit.")
         note = ""
         if plan.electives == []:
             note = f"{NOTE_MARK}No electives selected yet"
@@ -296,7 +298,7 @@ def try_to_add(plan, elective):
     # 3. No free semester in its season: say so and add nothing
     semesters = free_semesters(plan, elective)
     if semesters == []:
-        show_warning(f"No free semester for {elective.name}\n   each semester can have one elective")
+        show_warning(f"No free semester for {elective.name}\n   electives are limited to 6 ECTS per semester")
         return
 
     # 4. Ask the semester, 0 adds nothing
@@ -323,16 +325,11 @@ def fits_season(elective, semester):
 
 
 def free_semesters(plan, elective, swapped_out=None):
-    """The semesters (3 to 6) of the elective's season that have no elective yet.
-    Each semester has one elective slot. In a swap, the semester of the elective
-    that leaves (swapped_out) counts as free."""
+    """Semesters in the elective's term that still have room (max 6 ECTS).
+    In a swap, swapped_out doesn't count."""
     free = []
     for semester in ELECTIVE_SEMESTERS:
-        taken = False
-        for chosen in plan.electives:
-            if chosen is not swapped_out and plan.semester_of(chosen.id) == semester:
-                taken = True
-        if fits_season(elective, semester) and not taken:
+        if fits_season(elective, semester) and plan.fits_semester(elective, semester, swapped_out):
             free.append(semester)
     return free
 
@@ -436,7 +433,7 @@ def offer_swap(plan, elective):
     # 4. No semester has room for the new one: change nothing
     semesters = free_semesters(plan, elective, old)
     if semesters == []:
-        show_warning(f"No free semester for {elective.name}\n   each semester can have one elective")
+        show_warning(f"No free semester for {elective.name}\n   electives are limited to 6 ECTS per semester")
         return
 
     # 5. Ask the semester, 0 changes nothing
