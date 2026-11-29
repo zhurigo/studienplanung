@@ -1,5 +1,5 @@
 """
-Input helpers that every menu uses.
+Input helpers that every menu uses
 
 Basic questions:
   ask_number   ask until the answer is a whole number in a range
@@ -8,19 +8,19 @@ Basic questions:
 
 Menus (built on the basic questions):
   show_menu    print a numbered list with 0 at the bottom (Back or Exit)
-  ask_menu     show_menu with 0. Back, then ask for a number
+  ask_menu     show_menu with 0. Back (or Exit), then ask for a number
 
 The colours, headers and messages are in styling.py
-The error messages live only here, so the wording is the same in every menu.
+The error messages live only here, so the wording is the same in every menu
 """
 
-from planner.styling import APP_WIDTH, ARROW, DIM, RESET, fit, show_warning
+from planner.styling import APP_WIDTH, ARROW, RESET, fit, show_warning
 
 
 # --- Basic questions ---
 
 def ask_number(prompt, low, high):
-    """Ask until the user types a whole number from low to high."""
+    """Ask until the user types a whole number from low to high"""
     while True:
         print()
         answer = input(f"{ARROW}{prompt}").strip()
@@ -48,21 +48,20 @@ def ask_yes_no(prompt):
         show_warning("Please enter y or n")
 
 
-def pause(prompt="Press Enter to return"):
-    """Wait for Enter so the screen can be read. Returns nothing."""
+def pause():
+    """Wait for Enter so the screen can be read"""
     print()
-    input(f"{ARROW}{prompt}")
+    input(f"{ARROW}Press Enter to return")
 
 
 # --- Menus ---
 
 def show_menu(options, last_option):
-    """Print options as 1, 2, 3 ... and 0 with last_option. Returns the highest number.
+    """Print options as 1, 2, 3 ... and 0 with last_option. Returns the highest number
 
     An option is a text, or a tuple that is fitted to the app's width:
-      (left, right)               right text against the right edge
-      (left, right, style)        the whole line in a style, e.g. DIM
-      (left, right, style, note)  plus a dim second line, e.g. the campus
+      (left, right)          right text against the right edge
+      (left, right, style)   the whole line in a style, e.g. DIM
     """
     # Numbers are right-aligned to the widest one, so " 9." and "10." line up
     digits = len(str(len(options)))
@@ -74,10 +73,11 @@ def show_menu(options, last_option):
     for option in options:
         number = number + 1
         if isinstance(option, tuple):
-            style = option[2] if len(option) > 2 else ""
+            # A third item is the style of the whole line, e.g. DIM
+            style = ""
+            if len(option) > 2:
+                style = option[2]
             print(f"{number:>{digits}}. {style}{fit(option[0], option[1], width)}{RESET}")
-            if len(option) > 3:
-                print(f"{' ' * (digits + 2)}{DIM}{option[3]}{RESET}")
         else:
             print(f"{number:>{digits}}. {option}")
 
@@ -85,15 +85,14 @@ def show_menu(options, last_option):
     return number
 
 
-def ask_menu(options, prompt=None, note=""):
-    """Show options with 0. Back and ask for one."""
-    highest = show_menu(options, "Back")
+def ask_menu(options, note="", last_option="Back"):
+    """Show options with 0. Back (or 0. Exit in the main menu) and ask for one"""
+    highest = show_menu(options, last_option)
     if note != "":
         print(f"\n{note}")
-    if prompt is None:
-        # Only 0. Back: there is no range to show
-        if highest == 0:
-            prompt = "Choose an option (0): "
-        else:
-            prompt = f"Choose an option (0-{highest}): "
+    # Only option 0: there is no range to show
+    if highest == 0:
+        prompt = "Choose an option (0): "
+    else:
+        prompt = f"Choose an option (0-{highest}): "
     return ask_number(prompt, 0, highest)

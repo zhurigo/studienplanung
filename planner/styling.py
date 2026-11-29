@@ -5,12 +5,12 @@ The look of every screen: colours, widths, headers and messages
 
 # --- Colours ---
 
-SUCCESS = "\033[32m"      # green: the ❯❯ arrow
+GREEN = "\033[32m"        # the ❯❯ arrow
 BOLD = "\033[1m"
 ITALIC = "\033[3m"
 DIM = "\033[2m"           # less important text, like the description under a header
 RESET = "\033[0m"         # end every coloured or bold text with this
-EMPTY = f"{DIM}{ITALIC}"  # a slot that is still to choose, e.g. "(choose an elective)"
+EMPTY = f"{DIM}{ITALIC}"  # a slot that is still to choose, e.g. "(select a specialisation)"
 
 # Group colours in the degree plan
 GROUP_COLOURS = {
@@ -23,11 +23,20 @@ GROUP_COLOURS = {
     "Electives": "\033[38;5;147m",                        # light purple
 }
 
+
+# --- Widths ---
+
 # Headers and lists all end at this edge
 APP_WIDTH = 75
 
+# Group label column in the degree plan, e.g. "Business Admin."
+LABEL_WIDTH = 16
+
+
+# --- Marks ---
+
 # In front of every question
-ARROW = f"{SUCCESS}❯❯{RESET} "
+ARROW = f"{GREEN}❯❯{RESET} "
 
 # In front of each message, use the show_ functions below instead of printing them
 WARNING_MARK = "❗️ "
@@ -37,10 +46,6 @@ ERROR_MARK = "❌ "
 NOTE_MARK = "⚠️  "
 COMPLETE_MARK = "💯 "
 INCOMPLETE_MARK = "⏳ "
-
-
-# Group label column in the degree plan and the roadmap, e.g. "Business Admin."
-LABEL_WIDTH = 16
 
 
 # --- Lines ---
@@ -78,24 +83,21 @@ def ects(value):
     return f"{value:>2} ECTS"
 
 
-def bullet(left, right="", width=APP_WIDTH):
-    """'• ' and a fit line, width wide, e.g. for a row in a box"""
-    return "• " + fit(left, right, width - 2)
-
-
 def show_row(name, label, value, colour="", style=""):
-    """The name column fills the rest of the row, so the table is as wide as the header"""
+    """Print a table row: name, group label and ECTS, as wide as the header"""
+    # The name column fills what the label and the ECTS leave free
     width = APP_WIDTH - 2 - LABEL_WIDTH - len(ects(0))
     print(f"  {style}{name:<{width}}{RESET}{colour}{label:<{LABEL_WIDTH}}{RESET}{style}{ects(value)}{RESET}")
 
 
 def show_bullet(left, right="", style=""):
-    """Print an indented bullet line as wide as the app. style colours the whole line"""
-    print(f"  {style}{bullet(left, right, APP_WIDTH - 2)}{RESET}")
+    """Print an indented '• ' line as wide as the app. style colours the whole line"""
+    # 2 spaces in front and 2 for "• ", so the right text still ends at the edge
+    print(f"  {style}• {fit(left, right, APP_WIDTH - 4)}{RESET}")
 
 
 def selected(name, right=""):
-    """A menu option for something already in the plan, e.g. selected"""
+    """A dim menu option with a ✓, for something already in the plan"""
     return (name + " ✓", right, DIM)
 
 
@@ -104,19 +106,15 @@ def selected(name, right=""):
 def show_header(title, description=""):
     """Start a new screen: the title between two lines, then an optional
     description, dim and italic. Use \\n for a second description line"""
-    width = APP_WIDTH
-
     print()
-    print("-" * width)
-    print(f"{title:^{width}}")
-    print("-" * width)
+    print("-" * APP_WIDTH)
+    print(f"{title:^{APP_WIDTH}}")
+    print("-" * APP_WIDTH)
     if description != "":
         for line in description.split("\n"):
-            print(f"{DIM}{ITALIC}{line:^{width}}{RESET}")
+            print(f"{EMPTY}{line:^{APP_WIDTH}}{RESET}")
     print()
 
-
-# --- Semester headings ---
 
 def show_semester(semester, detail=""):
     """Bold 'Semester 3', with an optional dim detail after it, e.g. 'HS 2027 · 30 ECTS',
@@ -133,22 +131,22 @@ def show_semester(semester, detail=""):
 def show_kept(message):
     """🔒 Nothing changed, e.g. 'Kept Digital Trust'"""
     print()
-    print(f"{KEPT_MARK}{message}{RESET}")
+    print(f"{KEPT_MARK}{message}")
 
 
 def show_success(message):
     """✅ Something was saved or changed"""
     print()
-    print(f"{SUCCESS_MARK}{message}{RESET}")
+    print(f"{SUCCESS_MARK}{message}")
 
 
 def show_warning(message):
     """❗️ The answer can't be used, e.g. 'Please enter a number from 0 to 4'"""
     print()
-    print(f"{WARNING_MARK}{message}{RESET}")
+    print(f"{WARNING_MARK}{message}")
 
 
 def show_error(message):
     """❌ Something went wrong, e.g. a file that can't be read"""
     print()
-    print(f"{ERROR_MARK}{message}{RESET}")
+    print(f"{ERROR_MARK}{message}")

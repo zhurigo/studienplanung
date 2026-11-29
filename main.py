@@ -21,7 +21,7 @@ import sys
 from planner.choices import electives_by_semester
 from planner.display import semester_label
 from planner.plan_screen import show_plan_screen
-from planner.prompts import ask_number, ask_yes_no, show_menu
+from planner.prompts import ask_menu, ask_yes_no
 from planner.styling import APP_WIDTH, BOLD, DIM, LABEL_WIDTH, RESET, ects, fit, show_error, show_header, show_success
 
 from planner.models import StudentPlan
@@ -70,14 +70,14 @@ def show_goodbye():
 
 # --- Main menu ---
 
-def show_main_menu():
-    """Print the main menu, with 0. Exit at the bottom"""
+def ask_main_menu():
+    """Show the main menu, with 0. Exit at the bottom, and ask for an option"""
     show_header("Main menu")
     options = [
         "View degree plan",
         "Save plan",
     ]
-    return show_menu(options, "Exit")
+    return ask_menu(options, last_option="Exit")
 
 
 # --- Program ---
@@ -121,8 +121,7 @@ def main():
 
     # Step 3: the menu comes back after every action, until the user picks 0
     while True:
-        highest = show_main_menu()
-        choice = ask_number(f"Choose an option (0-{highest}): ", 0, highest)
+        choice = ask_main_menu()
         if choice == 0:
             if unsaved and ask_yes_no(
                     "You have unsaved changes. Save now?"):
