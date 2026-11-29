@@ -57,6 +57,14 @@ studienplanung/
 └── my_plan.json     # your saved plan (created on first save)
 ```
 
+### Libraries used
+
+The app uses only the Python standard library.
+
+- the app: json, pathlib, sys
+- the tests: unittest (incl. unittest.mock), tempfile, io, contextlib, subprocess, types
+- no requirements.txt, no pip install
+
 ## Team
 
 | Member            | GitHub           | Area           | User stories |
@@ -64,6 +72,12 @@ studienplanung/
 | Angelica Bertalli | `angio-eng`      | Browse         | 1, 2, 3      |
 | Thalita dos Reis  | `ThalitadosReis` | Plan           | 4, 5, 6      |
 | Hugo Antero       | `zhurigo`        | Check and save | 7, 8, 9      |
+
+## User roles
+
+| Role    | Description           |
+| ------- | --------------------- |
+| Student | Part-time BIT student |
 
 ## User stories
 
@@ -80,6 +94,14 @@ Each team member implements three user stories. The last column shows which cour
 | Hugo (Check and save) | 7   | As a student, I want the app to check my current plan (built in the app or loaded from `my_plan.json`) and warn me about problems, so that I can fix them before I finalise my plan. | Data validation               |
 | Hugo (Check and save) | 8   | As a student, I want to save and load my plan so that it is there next time.                                                                                                         | File writing and reading      |
 | Hugo (Check and save) | 9   | As a student, I want to see my personal 180-ECTS roadmap per semester, with my specialisation and electives in place, so that I can see how my choices fit into my studies.          | Interactive                   |
+
+## Project requirements
+
+| Criterion            | Where                                            | Description                                                |
+| -------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
+| Interactive console  | main.py, planner/prompts.py                      | Menu loop until 0; ask_number(), ask_yes_no(), show_menu() |
+| Data validation      | prompts.py, rules.py, storage.py, data_loader.py | Input, loaded file, data files                             |
+| File reading/writing | data_loader.py, storage.py                       | Reads, saves and loads json files                          |
 
 ## How it works
 
@@ -461,3 +483,14 @@ If you changed something since the last save, the app offers to save first.
 
 - FHNW module descriptions: https://modulbeschreibungen.webapps.fhnw.ch/
 - FHNW Bachelor in Business Information Technology: https://www.fhnw.ch/en/business/degree-programmes/offerings/programmes/bachelor-in-business-information-technology
+
+## Use of AI
+
+studienplanung is not AI generated and every member can explain their own code. In the context of the project, AI was used mainly as a coding companion tool for brainstorming on ideas, debugging, linting and code reviewing.
+
+## License
+
+License
+
+© 2026 Angelica Bertalli, Thalita dos Reis, Hugo Antero. All rights reserved.
+The source is public for assessment in the FHNW Programming Foundations module. No permission is granted to use, copy, modify or distribute it.
