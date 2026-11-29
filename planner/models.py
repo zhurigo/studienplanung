@@ -21,6 +21,8 @@ StudentPlan methods:
 Useful: classes, or @dataclass from the dataclasses module
 """
 
+from planner.rules import MAX_ELECTIVE_ECTS_PER_SEMESTER, REQUIRED_ELECTIVE_ECTS
+
 # --- Data from the files ---
 
 class Module:
@@ -58,10 +60,6 @@ class Elective:
 
 
 # --- The student's choices ---
-
-# 12 ECTS of electives in total, max 6 per semester
-MAX_ELECTIVE_ECTS = 12
-MAX_ELECTIVE_ECTS_PER_SEMESTER = 6
 
 # any semester except the first, if the term (HS/FS) fits
 ELECTIVE_SEMESTERS = list(range(2, 9))
@@ -104,7 +102,7 @@ class StudentPlan:
 
     def ects_left(self):
         """How many elective ECTS can still be added before reaching 12."""
-        return MAX_ELECTIVE_ECTS - self.total_elective_ects()
+        return REQUIRED_ELECTIVE_ECTS - self.total_elective_ects()
 
     def has_elective(self, elective_id):
         """True if the elective is already in the plan."""

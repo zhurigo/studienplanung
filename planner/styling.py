@@ -78,12 +78,6 @@ def ects(value):
     return f"{value:>2} ECTS"
 
 
-def blocks(used, total):
-    """Draw used/total as a capsule bar: ▰▰▰▱▱"""
-    used = max(0, min(used, total))
-    return f"{'▰' * used}{DIM}{'▱' * (total - used)}{RESET}"
-
-
 def bullet(left, right="", width=APP_WIDTH):
     """'• ' and a fit line, width wide, e.g. for a row in a box"""
     return "• " + fit(left, right, width - 2)

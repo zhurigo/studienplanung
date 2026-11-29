@@ -23,11 +23,12 @@ Colours and messages are in styling.py.
 """
 
 from planner.display import place_specialisation, semester_label
-from planner.models import ELECTIVE_SEMESTERS, MAX_ELECTIVE_ECTS, MAX_ELECTIVE_ECTS_PER_SEMESTER, fits_term
+from planner.models import ELECTIVE_SEMESTERS, fits_term
 from planner.prompts import ask_menu, ask_yes_no, pause
+from planner.rules import MAX_ELECTIVE_ECTS_PER_SEMESTER, REQUIRED_ELECTIVE_ECTS, progress_bar
 from planner.styling import (
     BOLD, COMPLETE_MARK, DIM, GROUP_COLOURS, INCOMPLETE_MARK, NOTE_MARK, RESET, SUCCESS_MARK,
-    blocks, ects, fit, selected, wrap,
+    ects, fit, selected, wrap,
     show_bullet, show_header, show_kept, show_row, show_semester, show_success, show_warning,
 )
 
@@ -134,14 +135,14 @@ def ects_note(plan, detail=""):
     if detail != "":
         note = f"\n   {DIM}{detail}{RESET}"
     mark = INCOMPLETE_MARK
-    if used >= MAX_ELECTIVE_ECTS:
+    if used >= REQUIRED_ELECTIVE_ECTS:
         mark = COMPLETE_MARK
-    return f"{note}\n\n{mark}Electives {blocks(used, MAX_ELECTIVE_ECTS)}  {used}/{MAX_ELECTIVE_ECTS} ECTS"
+    return f"{note}\n\n{mark}Electives {progress_bar(used, REQUIRED_ELECTIVE_ECTS, REQUIRED_ELECTIVE_ECTS)}  {used}/{REQUIRED_ELECTIVE_ECTS} ECTS"
 
 
 def selected_line(plan):
     """The counter text, e.g. 'Selected: 6/12 ECTS', for the plan electives and the remove screen."""
-    return f"Selected: {plan.total_elective_ects()}/{MAX_ELECTIVE_ECTS} ECTS"
+    return f"Selected: {plan.total_elective_ects()}/{REQUIRED_ELECTIVE_ECTS} ECTS"
 
 
 def electives_by_semester(plan):
@@ -187,7 +188,7 @@ def plan_electives(plan, electives_by_category):
     """Stories 5 and 6: add, move or remove electives until the student picks 0."""
     while True:
         # 1. Show the counter
-        show_header("Plan electives", f"{MAX_ELECTIVE_ECTS} ECTS in total, at most {MAX_ELECTIVE_ECTS_PER_SEMESTER} ECTS per semester.\n"
+        show_header("Plan electives", f"{REQUIRED_ELECTIVE_ECTS} ECTS in total, at most {MAX_ELECTIVE_ECTS_PER_SEMESTER} ECTS per semester.\n"
                     "Any semester from 2 to 8 in the elective's term (HS or FS).\n"
                     "Swap one if it doesn't fit.")
         note = ""
@@ -301,9 +302,9 @@ def try_to_add(plan, elective):
     if elective.ects > plan.ects_left():
         new_total = plan.total_elective_ects() + elective.ects
         if plan.ects_left() == 0:
-            show_warning(f"You cannot add anything else, that would make {new_total}/{MAX_ELECTIVE_ECTS} ECTS")
+            show_warning(f"You cannot add anything else, that would make {new_total}/{REQUIRED_ELECTIVE_ECTS} ECTS")
         else:
-            show_warning(f"Only {plan.ects_left()} ECTS left, that would make {new_total}/{MAX_ELECTIVE_ECTS} ECTS")
+            show_warning(f"Only {plan.ects_left()} ECTS left, that would make {new_total}/{REQUIRED_ELECTIVE_ECTS} ECTS")
         offer_swap(plan, elective)
         return
 
@@ -420,8 +421,8 @@ def offer_swap(plan, elective):
 
     # 3. Still over 12 ECTS without the old one: change nothing
     new_total = plan.total_elective_ects() - old.ects + elective.ects
-    if new_total > MAX_ELECTIVE_ECTS:
-        show_warning(f"Swapping out {old.name}\n   would still make {new_total}/{MAX_ELECTIVE_ECTS} ECTS")
+    if new_total > REQUIRED_ELECTIVE_ECTS:
+        show_warning(f"Swapping out {old.name}\n   would still make {new_total}/{REQUIRED_ELECTIVE_ECTS} ECTS")
         return
 
     # 4. No semester has room for the new one: change nothing

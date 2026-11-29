@@ -25,6 +25,9 @@ from planner.styling import show_success, show_warning
 # (data/electives.json: info.elective_ects_required)
 REQUIRED_ELECTIVE_ECTS = 12
 
+# At most this many elective ECTS in one semester
+MAX_ELECTIVE_ECTS_PER_SEMESTER = 6
+
 # The total counts a chosen specialisation as one 36-ECTS block
 # (data/specialisations.json: ects)
 SPECIALISATION_ECTS = 36
@@ -135,13 +138,14 @@ def plan_total(plan, modules, specialisations):
     return total
 
 
-def progress_bar(total):
-    """Return a bar like [###---], rounded down and at most BAR_WIDTH long."""
-    filled = total * BAR_WIDTH // TOTAL_ECTS
+def progress_bar(total, maximum=TOTAL_ECTS, width=BAR_WIDTH):
+    """Return a bar like [###---], rounded down and at most width long.
+    Also used for the electives counter (maximum and width 12)."""
+    filled = total * width // maximum
     # A hand-edited my_plan.json can go above 180 ECTS
-    if filled > BAR_WIDTH:
-        filled = BAR_WIDTH
-    empty = BAR_WIDTH - filled
+    if filled > width:
+        filled = width
+    empty = width - filled
     return "[" + "#" * filled + "-" * empty + "]"
 
 
