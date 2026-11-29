@@ -17,13 +17,10 @@ plan_service.electives_by_category() groups them again for the US5 menu.
 import json
 from pathlib import Path
 
+from .errors import DataError
 from .models import Elective, Module, Specialisation
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
-
-
-class DataError(Exception):
-    """A curriculum file is missing, unreadable or in the wrong shape."""
 
 
 def _read_json(filename):

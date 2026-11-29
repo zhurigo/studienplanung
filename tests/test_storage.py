@@ -11,7 +11,8 @@ import unittest
 from pathlib import Path
 
 from planner.models import Elective, StudentPlan
-from planner.storage import StorageError, load_plan, save_plan
+from planner.errors import StorageError
+from planner.storage import load_plan, save_plan
 
 
 class StorageTests(unittest.TestCase):
