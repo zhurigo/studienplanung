@@ -24,8 +24,9 @@ def ask_number(prompt, low, high):
     while True:
         print()
         answer = input(f"{ARROW}{prompt}").strip()
-        # isdigit() first, so int() never gets text like "abc"
-        if answer.isdigit():
+        # isdecimal() first, so int() never gets text like "abc" or "²"
+        # (isdigit() lets "²" through, and int("²") crashes)
+        if answer.isdecimal():
             number = int(answer)
             if number >= low and number <= high:
                 return number

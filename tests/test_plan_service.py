@@ -44,8 +44,10 @@ class PlanServiceTests(unittest.TestCase):
 
         loaded = load_saved_plan(self.catalogue, self.path)
 
+        # Each gets the first semester from 2 that fits its term and
+        # still has room (max 6 ECTS): 3 + 3 both fit in semester 2
         self.assertEqual(loaded.elective_semesters,
-                         {"LANG-DE-A1": 3, "SOC-ETH": 4})
+                         {"LANG-DE-A1": 2, "SOC-ETH": 2})
 
     def test_saved_semesters_are_kept(self):
         plan = StudentPlan()

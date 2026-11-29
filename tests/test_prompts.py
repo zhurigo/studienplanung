@@ -24,6 +24,16 @@ class PromptWordingTests(unittest.TestCase):
         self.assertIn("Please enter a number from 1 to 3",
                       output.getvalue())
 
+    def test_ask_number_rejects_superscript_two(self):
+        # "²" passes isdigit() but int("²") raises ValueError
+        with patch("builtins.input", side_effect=["²", "2"]):
+            with redirect_stdout(io.StringIO()) as output:
+                answer = ask_number("Pick: ", 1, 3)
+
+        self.assertEqual(answer, 2)
+        self.assertIn("Please enter a number from 1 to 3",
+                      output.getvalue())
+
     def test_ask_yes_no_rejects_other_words(self):
         with patch("builtins.input", side_effect=["yes", "n"]):
             with redirect_stdout(io.StringIO()) as output:
