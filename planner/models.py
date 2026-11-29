@@ -137,6 +137,11 @@ class StudentPlan:
 
     # --- US6 (Thalita) ---
 
+    def move_elective(self, elective_id, semester):
+        """Put an elective that is already in the plan in another semester."""
+        if self.has_elective(elective_id):
+            self.elective_semesters[elective_id] = semester
+
     def remove_elective(self, elective_id):
         """Remove the elective with this id from the plan."""
         for elective in self.electives:

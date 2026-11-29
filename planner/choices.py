@@ -165,20 +165,33 @@ def chosen_options(plan):
 
 
 def plan_electives(plan, electives_by_category):
-    """Stories 5 and 6: add or remove electives until the student picks 0."""
+    """Stories 5 and 6: add, move or remove electives until the student picks 0."""
     while True:
-        # 1. Show the counter and the two actions
+        # 1. Show the counter
         show_header("Plan electives", "Must add up to 12 ECTS. Swap one if it doesn't fit")
-        show_selected(plan)
-        print()
-        number = ask_menu(["Add an elective", "Remove an elective"])
+        note = ""
+        if plan.electives == []:
+            note = f"{NOTE_MARK}No electives selected yet"
+        else:
+            show_selected(plan)
+            print()
 
-        # 2. Open the action the student chose
+        # 2. Move only shows up when there is something to move
+        options = ["Add an elective"]
+        if plan.electives != []:
+            options.append("Move an elective")
+        options.append("Remove an elective")
+        number = ask_menu(options, note=note)
+
+        # 3. Pick by text, the numbers change when Move is hidden
         if number == 0:
             return
-        if number == 1:
+        action = options[number - 1]
+        if action == "Add an elective":
             add_elective(plan, electives_by_category)
-        elif number == 2:
+        elif action == "Move an elective":
+            move_elective(plan)
+        elif action == "Remove an elective":
             remove_elective(plan)
 
 
@@ -341,16 +354,16 @@ def ask_semester(elective, semesters):
     return semesters[number - 1]
 
 
-# --- US6: remove or swap an elective ---
+# --- US6: remove, move or swap an elective ---
 
 def remove_elective(plan):
     """Story 6: remove an elective from the plan."""
-    # 1. Nothing to remove: say so and go back to Plan electives
+    # 1. Nothing to remove, go back
     if plan.electives == []:
         show_warning("You have no electives to remove")
         return
 
-    # 2. List the chosen electives with their ECTS
+    # 2. Pick the elective, 0 goes back
     show_header("Remove an elective")
     print(f"{BOLD}{selected_line(plan)}{RESET}")
     print()
@@ -358,16 +371,48 @@ def remove_elective(plan):
     if number == 0:
         return
 
-    # 3. Remove it and show the new counter, with the semester it was in
+    # 3. Remove it and show the new counter
     elective = electives_by_semester(plan)[number - 1]
     semester = plan.semester_of(elective.id)
     plan.remove_elective(elective.id)
     show_success(f"Removed {BOLD}{elective.name}{RESET}{ects_note(plan, term(semester))}")
 
 
+def move_elective(plan):
+    """Story 6: move an elective to another semester with room for it."""
+    # 1. Pick the elective, 0 goes back
+    electives = electives_by_semester(plan)
+    show_header("Move an elective", "Pick an elective and a new semester for it")
+    number = ask_menu(chosen_options(plan))
+    if number == 0:
+        return
+    elective = electives[number - 1]
+    current = plan.semester_of(elective.id)
+
+    # 2. Other semesters with room for it (the elective itself doesn't count)
+    semesters = []
+    for semester in free_semesters(plan, elective, elective):
+        if semester != current:
+            semesters.append(semester)
+    if semesters == []:
+        show_warning(f"No other semester has room for {elective.name}\n   electives are limited to 6 ECTS per semester")
+        return
+
+    # 3. Ask the new semester, 0 keeps it where it is
+    semester = ask_semester(elective, semesters)
+    if semester == 0:
+        show_kept(f"{elective.name} stays in {term(current)}")
+        return
+
+    # 4. Move it and show from where to where
+    plan.move_elective(elective.id, semester)
+    change = f"{term(current)} → {term(semester)}"
+    show_success(f"Moved {BOLD}{elective.name}{RESET}{ects_note(plan, change)}")
+
+
 def offer_swap(plan, elective):
     """Story 6: the new elective doesn't fit, so offer to swap it for one in the plan."""
-    # 1. Ask first, n keeps the plan as it is
+    # 1. Ask first, n changes nothing
     if not ask_yes_no("Swap it for one of your electives?"):
         show_kept("No change was made to your electives")
         return
@@ -382,27 +427,27 @@ def offer_swap(plan, elective):
         return
     old = electives_by_semester(plan)[number - 1]
 
-    # 3. Still too many ECTS without the old one: say so and change nothing
+    # 3. Still over 12 ECTS without the old one: change nothing
     new_total = plan.total_elective_ects() - old.ects + elective.ects
     if new_total > 12:
         show_warning(f"Swapping out {old.name}\n   would still make {new_total}/12 ECTS")
         return
 
-    # 4. No free semester for the new one, even without the old one: change nothing
+    # 4. No semester has room for the new one: change nothing
     semesters = free_semesters(plan, elective, old)
     if semesters == []:
         show_warning(f"No free semester for {elective.name}\n   each semester can have one elective")
         return
 
-    # 5. Ask the semester for the new one, 0 keeps the plan as it is
+    # 5. Ask the semester, 0 changes nothing
     semester = ask_semester(elective, semesters)
     if semester == 0:
         show_kept(f"{elective.name} was not added, kept your {len(plan.electives)} electives")
         return
 
-    # 6. Swap them and show the new counter. One line for the elective that left
-    #    and one for the new one, indented like the counter, the semesters lined up
+    # 6. Swap them and show what went out and in
     old_term = term(plan.semester_of(old.id))
+    # pad the names so the semesters line up
     width = max(len(old.name), len(elective.name))
     plan.remove_elective(old.id)
     plan.add_elective(elective, semester)
