@@ -59,7 +59,8 @@ class Elective:
 
 # --- The student's choices ---
 
-# max 6 ECTS of electives per semester
+# 12 ECTS of electives in total, max 6 per semester
+MAX_ELECTIVE_ECTS = 12
 MAX_ELECTIVE_ECTS_PER_SEMESTER = 6
 
 # any semester except the first, if the term (HS/FS) fits
@@ -93,7 +94,7 @@ class StudentPlan:
 
     def ects_left(self):
         """How many elective ECTS can still be added before reaching 12."""
-        return 12 - self.total_elective_ects()
+        return MAX_ELECTIVE_ECTS - self.total_elective_ects()
 
     def has_elective(self, elective_id):
         """True if the elective is already in the plan."""
