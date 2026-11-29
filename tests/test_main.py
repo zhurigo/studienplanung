@@ -16,7 +16,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import main
-from planner.data_loader import DataError
+from planner.errors import DataError
 
 
 class EntryPointTests(unittest.TestCase):

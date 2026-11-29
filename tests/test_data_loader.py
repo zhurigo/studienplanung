@@ -11,8 +11,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-
-from planner.data_loader import DataError, load_electives, load_modules
+from planner.errors import DataError
+from planner.data_loader import load_electives, load_modules
 
 
 class DataLoaderErrorTests(unittest.TestCase):

@@ -27,8 +27,7 @@ from planner.styling import APP_WIDTH, BOLD, DIM, LABEL_WIDTH, RESET, ects, fit,
 from planner.models import StudentPlan
 from planner.plan_service import load_catalogue, load_saved_plan, save_current_plan
 
-from planner.data_loader import DataError
-from planner.storage import StorageError
+from planner.errors import DataError, StorageError
 
 
 # --- Helpers ---
@@ -46,7 +45,7 @@ def plan_summary(plan, specialisations):
         total_ects = total_ects + elective.ects
 
     indent = "   "
-    
+
     summary = "Plan loaded\n"
     summary = summary + f"\n{indent}{DIM}{'Specialisation:':<{LABEL_WIDTH}}{RESET}{name}"
     if plan.electives == []:

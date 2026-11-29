@@ -21,14 +21,11 @@ US8 is implemented here: save_plan() writes the file, load_plan() reads it.
 import json
 from pathlib import Path
 
+from .errors import StorageError
 from .models import Elective, StudentPlan
 
 # my_plan.json sits next to main.py, whatever folder the app is run from.
 PLAN_FILE = Path(__file__).resolve().parent.parent / "my_plan.json"
-
-
-class StorageError(Exception):
-    """The plan file could not be written or read."""
 
 
 def _damaged():
