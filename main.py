@@ -1,5 +1,5 @@
 """
-BIT Study Planner - start of the program.
+BIT Study Planner - start of the program
 
 Run with:  python main.py
 
@@ -7,35 +7,53 @@ Owner: whole team
 
 What goes here:
   - Show the welcome message                          (Step 1)
-  - Load the data files through planner/plan_service   (Step 1)
+  - Load the data files through planner/plan_service  (Step 1)
   - Ask whether to load a saved plan                  (Step 2)
   - Main menu loop: show options 0-2, read the choice,
     call the matching function, repeat until 0        (Step 3)
   - On exit: offer to save unsaved changes            (Step 4)
 
-Keep this file short. The menu only calls functions from the planner package.
+Keep this file short, the menu only calls functions from the planner package
 """
 
 import sys
 
 from planner.choices import electives_by_semester
 from planner.display import semester_label
+from planner.errors import DataError, StorageError
+from planner.models import StudentPlan
 from planner.plan_screen import show_plan_screen
+from planner.plan_service import load_catalogue, load_saved_plan, save_current_plan
 from planner.prompts import ask_menu, ask_yes_no
+from planner.rules import REQUIRED_ELECTIVE_ECTS
 from planner.styling import APP_WIDTH, BOLD, DIM, LABEL_WIDTH, RESET, ects, fit, show_error, show_header, show_success
 
-from planner.models import StudentPlan
-from planner.plan_service import load_catalogue, load_saved_plan, save_current_plan
 
-from planner.errors import DataError, StorageError
+# --- Screens ---
 
+def show_welcome():
+    """The welcome box at the start, as wide as the app"""
+    width = APP_WIDTH - 2
+    empty_line = "║" + " " * width + "║"
 
-# --- Helpers ---
+    print("╔" + "═" * width + "╗")
+    print(empty_line)
+    print(empty_line)
+    print(f"║{'Welcome to the BIT Study Planner':^{width}}║")
+    print(empty_line)
+    print(f"║{'FHNW School of Business · Academic year 2026/2027':^{width}}║")
+    print(empty_line)
+    print(empty_line)
+    print("╚" + "═" * width + "╝")
+
 
 def plan_summary(plan, specialisations):
     """The loaded plan under the success message (US8 AC2): the specialisation,
-    then the electives with their ECTS, in a label column like the degree plan."""
-    name = f"{DIM}none yet{RESET}"
+    then the electives with their ECTS, in a label column like the degree plan"""
+    none_yet = f"{DIM}none yet{RESET}"
+    indent = "   "
+
+    name = none_yet
     for specialisation in specialisations:
         if specialisation.id == plan.specialisation_id:
             name = specialisation.name
@@ -44,14 +62,12 @@ def plan_summary(plan, specialisations):
     for elective in plan.electives:
         total_ects = total_ects + elective.ects
 
-    indent = "   "
-
     summary = "Plan loaded\n"
     summary = summary + f"\n{indent}{DIM}{'Specialisation:':<{LABEL_WIDTH}}{RESET}{name}"
-    if plan.electives == []:
-        summary = summary + f"\n{indent}{DIM}{'Electives:':<{LABEL_WIDTH}}{RESET}{DIM}none yet{RESET}"
+    if len(plan.electives) == 0:
+        summary = summary + f"\n{indent}{DIM}{'Electives:':<{LABEL_WIDTH}}{RESET}{none_yet}"
     else:
-        summary = summary + f"\n{indent}{DIM}{'Electives:':<{LABEL_WIDTH}}{RESET}{total_ects}/12 ECTS\n"
+        summary = summary + f"\n{indent}{DIM}{'Electives:':<{LABEL_WIDTH}}{RESET}{total_ects}/{REQUIRED_ELECTIVE_ECTS} ECTS\n"
 
         width = APP_WIDTH - len(indent) - 2
         for elective in electives_by_semester(plan):
@@ -83,17 +99,7 @@ def ask_main_menu():
 # --- Program ---
 
 def main():
-    width = APP_WIDTH - 2
-
-    print("╔" + "═" * width + "╗")
-    print("║" + " " * width + "║")
-    print("║" + " " * width + "║")
-    print(f"║{'Welcome to the BIT Study Planner':^{width}}║")
-    print("║" + " " * width + "║")
-    print(f"║{'FHNW School of Business · Academic year 2026/2027':^{width}}║")
-    print("║" + " " * width + "║")
-    print("║" + " " * width + "║")
-    print("╚" + "═" * width + "╝")
+    show_welcome()
 
     # Step 1: load the data files (stops with an error if one is missing or broken)
     try:
@@ -122,9 +128,10 @@ def main():
     # Step 3: the menu comes back after every action, until the user picks 0
     while True:
         choice = ask_main_menu()
+
+        # Exit: offer to save first if something changed (Step 4)
         if choice == 0:
-            if unsaved and ask_yes_no(
-                    "You have unsaved changes. Save now?"):
+            if unsaved and ask_yes_no("You have unsaved changes. Save now?"):
                 try:
                     save_current_plan(plan)
                 except StorageError as error:
@@ -133,10 +140,11 @@ def main():
                     show_success("Plan saved to my_plan.json")
             break
 
-        # Open the option chosen
+        # View degree plan: remember the plan, so we see if anything changed
         if choice == 1:
             specialisation_before = plan.specialisation_id
             electives_before = plan.electives.copy()
+            semesters_before = plan.elective_semesters.copy()
 
             show_plan_screen(plan, modules, groups, specialisations, electives)
 
@@ -144,6 +152,11 @@ def main():
                 unsaved = True
             if plan.electives != electives_before:
                 unsaved = True
+            # Moving an elective only changes its semester
+            if plan.elective_semesters != semesters_before:
+                unsaved = True
+
+        # Save plan
         elif choice == 2:
             try:
                 save_current_plan(plan)
@@ -152,7 +165,9 @@ def main():
             else:
                 show_success("Plan saved to my_plan.json")
                 unsaved = False
+
     show_goodbye()
+
 
 if __name__ == "__main__":
     try:
