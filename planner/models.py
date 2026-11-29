@@ -57,6 +57,10 @@ class Elective:
 
 # --- The student's choices ---
 
+# any semester except the first, if the term (HS/FS) fits
+ELECTIVE_SEMESTERS = list(range(2, 9))
+
+
 class StudentPlan:
     """The student's plan: one specialisation (or none) and a list of electives."""
 

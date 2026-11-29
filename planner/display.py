@@ -16,9 +16,9 @@ Added by Thalita (Plan), so the degree plan shows the student's choices:
   - US4: the chosen specialisation's modules in semesters 6 to 8  (place_specialisation)
   - US5: the chosen electives in the semester the student picked  (place_electives)
   - US5: semester names like 'HS 2027'                            (semester_label)
-  - US5: the elective ECTS still free per semester                (free_elective_ects)
 """
 
+from planner.models import ELECTIVE_SEMESTERS
 from planner.prompts import ask_menu, pause
 from planner.styling import APP_WIDTH, EMPTY, GROUP_COLOURS, LABEL_WIDTH, RESET, ects, fit, show_semester, show_header
 
@@ -53,39 +53,22 @@ def semester_label(semester):
     return f"FS {year}"
 
 
-# --- Chosen electives in semesters 3 to 6 (Thalita, US5) ---
-
-# The semesters where the electives go, also used in choices.py
-ELECTIVE_SEMESTERS = [3, 4, 5, 6]
-
+# --- Chosen electives in semesters 2 to 8 (Thalita, US5) ---
 
 def place_electives(plan):
-    """Sort the chosen electives into the semester the student picked for each.
-    Returns the electives and the ECTS per semester."""
-    placed = {3: [], 4: [], 5: [], 6: []}
-    ects_per_semester = {3: 0, 4: 0, 5: 0, 6: 0}
+    """Sort the chosen electives by semester. Returns the electives and ECTS per semester."""
+    placed = {}
+    ects_per_semester = {}
+    for semester in ELECTIVE_SEMESTERS:
+        placed[semester] = []
+        ects_per_semester[semester] = 0
+    if plan is None:
+        return placed, ects_per_semester
     for elective in plan.electives:
         semester = plan.semester_of(elective.id)
         placed[semester].append(elective)
         ects_per_semester[semester] = ects_per_semester[semester] + elective.ects
     return placed, ects_per_semester
-
-
-def free_elective_ects(ects_per_semester, ects_left):
-    """How many elective ECTS are still free in each semester 3 to 6.
-    The module overview has one 3-ECTS elective slot per semester, so this fills
-    the semesters with less than 3 ECTS, until ects_left is used up."""
-    free = {}
-    for semester in ELECTIVE_SEMESTERS:
-        # What the slot still needs, never below 0 and never more than is left
-        empty = 3 - ects_per_semester[semester]
-        if empty < 0:
-            empty = 0
-        if empty > ects_left:
-            empty = ects_left
-        free[semester] = empty
-        ects_left = ects_left - empty
-    return free
 
 
 # --- US1: the degree plan ---
@@ -101,13 +84,8 @@ def show_degree_plan(modules, groups, plan=None, specialisations=None):
     for group in groups:
         shorts[group["name"]] = group["short"]
 
-    # Place the chosen electives, and find the ECTS still to choose (Thalita, US5)
-    if plan is not None:
-        electives_placed, elective_ects = place_electives(plan)
-        free = free_elective_ects(elective_ects, plan.ects_left())
-    else:
-        electives_placed = {3: [], 4: [], 5: [], 6: []}
-        free = free_elective_ects({3: 0, 4: 0, 5: 0, 6: 0}, 12)
+    # Place the chosen electives (Thalita, US5)
+    electives_placed, elective_ects = place_electives(plan)
 
     # Find the chosen specialisation and place its modules
     placed = {6: [], 7: [], 8: []}
@@ -130,7 +108,6 @@ def show_degree_plan(modules, groups, plan=None, specialisations=None):
     for semester in electives_placed:
         for elective in electives_placed[semester]:
             semester_ects[semester] = semester_ects[semester] + elective.ects
-        semester_ects[semester] = semester_ects[semester] + free[semester]
     for semester in placed:
         if chosen:
             for module in placed[semester]:
@@ -161,10 +138,6 @@ def show_degree_plan(modules, groups, plan=None, specialisations=None):
             for elective in electives_placed[semester]:
                 print(f"  {elective.name:<{width}}{colour}{'Electives':<{LABEL_WIDTH}}{RESET}"
                       f"{ects(elective.ects)}")
-            if free[semester] > 0:
-                # One placeholder row for the ECTS still to choose, dim italic
-                print(f"  {EMPTY}{'(choose an elective)':<{width}}{RESET}{colour}{'Electives':<{LABEL_WIDTH}}{RESET}"
-                      f"{EMPTY}{ects(free[semester])}{RESET}")
 
         # The chosen specialisation's modules, the label in light blue
         if semester in placed:

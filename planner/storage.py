@@ -22,7 +22,7 @@ import json
 from pathlib import Path
 
 from .errors import StorageError
-from .models import Elective, StudentPlan
+from .models import ELECTIVE_SEMESTERS, Elective, StudentPlan
 
 # my_plan.json sits next to main.py, whatever folder the app is run from.
 PLAN_FILE = Path(__file__).resolve().parent.parent / "my_plan.json"
@@ -120,8 +120,8 @@ def load_plan(electives, path=PLAN_FILE):
         # Put back semester picked for this elective if there is one
         if elective_id in semesters:
             semester = semesters[elective_id]
-            # Electives can only be taken in semesters 3 to 6
-            if not isinstance(semester, int) or semester < 3 or semester > 6:
+            # Electives can only be taken in semesters 2 to 8
+            if not isinstance(semester, int) or semester not in ELECTIVE_SEMESTERS:
                 raise _damaged()
             plan.elective_semesters[elective_id] = semester
     return plan

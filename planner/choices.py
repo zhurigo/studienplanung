@@ -22,9 +22,10 @@ This file only asks the questions and shows the answers.
 Colours and messages are in styling.py.
 """
 
-from planner.display import ELECTIVE_SEMESTERS, place_specialisation, semester_label
+from planner.display import place_specialisation, semester_label
+from planner.models import ELECTIVE_SEMESTERS
 from planner.prompts import ask_menu, ask_yes_no, pause
-from planner.styling import BOLD, DIM, GROUP_COLOURS, NOTE_MARK, RESET, ects, fit, wrap, show_bullet, show_header, show_kept, show_row, selected, show_semester, show_success, show_warning
+from planner.styling import BOLD, DIM, GROUP_COLOURS, INCOMPLETE_MARK, NOTE_MARK, RESET, SUCCESS_MARK, blocks, ects, fit, wrap, show_bullet, show_header, show_kept, show_row, selected, show_semester, show_success, show_warning
 
 
 # --- US3 + US4: specialisation ---
@@ -137,7 +138,7 @@ def where(plan, elective):
 
 
 def electives_by_semester(plan):
-    """The chosen electives sorted by semester (3 to 6)."""
+    """The chosen electives sorted by semester (2 to 8)."""
     ordered = []
     for semester in ELECTIVE_SEMESTERS:
         for elective in plan.electives:
