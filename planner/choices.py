@@ -25,7 +25,7 @@ Colours and messages are in styling.py.
 from planner.display import place_specialisation, semester_label
 from planner.models import ELECTIVE_SEMESTERS
 from planner.prompts import ask_menu, ask_yes_no, pause
-from planner.styling import BOLD, DIM, GROUP_COLOURS, INCOMPLETE_MARK, NOTE_MARK, RESET, SUCCESS_MARK, blocks, ects, fit, wrap, show_bullet, show_header, show_kept, show_row, selected, show_semester, show_success, show_warning
+from planner.styling import BOLD, DIM, GROUP_COLOURS, COMPLETE_MARK, INCOMPLETE_MARK, NOTE_MARK, RESET, blocks, ects, fit, wrap, show_bullet, show_header, show_kept, show_row, selected, show_semester, show_success, show_warning
 
 
 # --- US3 + US4: specialisation ---
@@ -123,7 +123,7 @@ def ects_note(plan, detail=""):
         note = f"\n   {DIM}{detail}{RESET}"
     mark = INCOMPLETE_MARK
     if used >= 12:
-        mark = SUCCESS_MARK
+        mark = COMPLETE_MARK
     return f"{note}\n\n{mark}Electives {blocks(used, 12)}  {used}/12 ECTS"
 
 
@@ -448,6 +448,6 @@ def offer_swap(plan, elective):
     width = max(len(old.name), len(elective.name))
     plan.remove_elective(old.id)
     plan.add_elective(elective, semester)
-    out_line = f"\n   - {old.name:<{width}}   {old_term}"
+    out_line = f"\n   {DIM}- {old.name:<{width}}   {old_term}{RESET}"
     in_line = f"\n   + {elective.name:<{width}}   {term(semester)}"
     show_success(f"Swapped electives{out_line}{in_line}{ects_note(plan)}")

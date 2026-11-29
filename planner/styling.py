@@ -35,6 +35,7 @@ SUCCESS_MARK = "✅ "
 KEPT_MARK = "🔒 "
 ERROR_MARK = "❌ "
 NOTE_MARK = "⚠️  "
+COMPLETE_MARK = "💯 "
 INCOMPLETE_MARK = "⏳ "
 
 

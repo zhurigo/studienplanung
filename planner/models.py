@@ -68,10 +68,10 @@ class StudentPlan:
     """The student's plan: one specialisation (or none) and a list of electives."""
 
     def __init__(self):
-        # Nothing is chosen when the program starts
+        # a new plan starts empty
         self.specialisation_id = None
         self.electives = []
-        # The semester (3 to 6) the student picked for each elective, by id
+        # elective id -> semester the student picked
         self.elective_semesters = {}
 
     # --- US4 (Thalita) ---
@@ -101,8 +101,7 @@ class StudentPlan:
         return False
 
     def add_elective(self, elective, semester=None):
-        """Add the elective if it is new and fits in 12 ECTS. Returns True if added.
-        semester is the semester the student picked for it (None = not picked)."""
+        """Add the elective if it's new and still fits in 12 ECTS. Returns True if added."""
         if self.has_elective(elective.id):
             return False
         if elective.ects > self.ects_left():

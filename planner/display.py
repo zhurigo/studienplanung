@@ -148,7 +148,7 @@ def show_degree_plan(modules, groups, plan=None, specialisations=None):
                           f"{ects(module['ects'])}")
             else:
                 # Nothing chosen: one placeholder row for the 12 ECTS slot, dim italic
-                print(f"  {EMPTY}{'(choose a specialisation)':<{width}}{RESET}{colour}{'Specialisation':<{LABEL_WIDTH}}{RESET}"
+                print(f"  {EMPTY}{'(select a specialisation)':<{width}}{RESET}{colour}{'Specialisation':<{LABEL_WIDTH}}{RESET}"
                       f"{EMPTY}{ects(12)}{RESET}")
 
 
