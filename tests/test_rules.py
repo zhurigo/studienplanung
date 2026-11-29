@@ -13,14 +13,14 @@ from unittest.mock import patch
 
 from planner.data_loader import load_all
 from planner.models import Elective, StudentPlan
-from planner.rules import check_plan, show_plan_check
 from planner.rules import (
+    check_plan,
     elective_line,
     find_specialisation,
-    name_width,
+    plan_total,
     progress_bar,
-    roadmap_total,
-    show_roadmap,
+    progress_line,
+    show_plan_problems,
 )
 
 
@@ -137,8 +137,8 @@ class CheckPlanTests(unittest.TestCase):
         ])
 
 
-class ShowPlanCheckTests(unittest.TestCase):
-    """US7 screen: the header, the problems and the pause prompt."""
+class ShowPlanProblemsTests(unittest.TestCase):
+    """US7 on the plan screen: the problems or a success message, no pause."""
 
     def setUp(self):
         self.specialisations = [SimpleNamespace(id="DT")]
@@ -151,10 +151,12 @@ class ShowPlanCheckTests(unittest.TestCase):
         ]
 
     def run_check(self, plan):
-        """Run the screen with a mocked Enter and captured stdout."""
+        """Run the check with input mocked and stdout captured."""
+        # input is mocked only to prove it is never called: the plan
+        # screen shows its menu right after, so there must be no pause.
         with patch("builtins.input", return_value="") as mocked:
             with redirect_stdout(io.StringIO()) as output:
-                show_plan_check(
+                show_plan_problems(
                     plan, self.specialisations, self.catalogue
                 )
         return output.getvalue(), mocked
@@ -165,33 +167,34 @@ class ShowPlanCheckTests(unittest.TestCase):
         output, mocked = self.run_check(plan)
 
         self.assertIn("Your plan is complete (180/180 ECTS)", output)
-        self.assertEqual(mocked.call_count, 1)
-        self.assertIn("Press Enter to return",
-                      mocked.call_args.args[0])
+        self.assertNotIn("No specialisation chosen", output)
+        self.assertEqual(mocked.call_count, 0)
 
-    def test_one_problem_uses_singular_warning(self):
+    def test_one_problem_prints_only_that_warning(self):
         plan = make_plan(specialisation_id=None,
                          electives=[self.tech, self.business])
 
         output, mocked = self.run_check(plan)
 
         self.assertIn("No specialisation chosen", output)
-        self.assertIn("1 warning. Press Enter to return",
-                      mocked.call_args.args[0])
+        self.assertNotIn("Electives:", output)
+        self.assertNotIn("Your plan is complete", output)
+        self.assertEqual(mocked.call_count, 0)
 
-    def test_two_problems_use_plural_warnings(self):
+    def test_two_problems_print_one_line_each(self):
         plan = make_plan(specialisation_id=None)
 
         output, mocked = self.run_check(plan)
 
         self.assertIn("No specialisation chosen", output)
         self.assertIn("Electives: 0/12 ECTS — 12 ECTS missing", output)
-        self.assertIn("2 warnings. Press Enter to return",
-                      mocked.call_args.args[0])
+        # Each problem on its own line, not the whole list printed
+        self.assertNotIn("['", output)
+        self.assertEqual(mocked.call_count, 0)
 
 
 class ElectiveLineTests(unittest.TestCase):
-    """US9: the one wording for missing and extra elective ECTS."""
+    """US7: the one wording for missing and extra elective ECTS."""
 
     def test_zero_ects_is_twelve_missing(self):
         self.assertEqual(
@@ -216,7 +219,7 @@ class ElectiveLineTests(unittest.TestCase):
 
 
 class FindSpecialisationTests(unittest.TestCase):
-    """US9: the lookup shared by the total and the roadmap screen."""
+    """US9: the lookup the 180-ECTS total uses."""
 
     def setUp(self):
         self.specialisations = [
@@ -246,7 +249,7 @@ class FindSpecialisationTests(unittest.TestCase):
         self.assertIsNone(found)
 
 
-class RoadmapTotalTests(unittest.TestCase):
+class PlanTotalTests(unittest.TestCase):
     """US9: core modules + specialisation + electives, on the real data."""
 
     @classmethod
@@ -261,7 +264,7 @@ class RoadmapTotalTests(unittest.TestCase):
     def test_no_specialisation_no_electives_is_132(self):
         plan = make_plan(specialisation_id=None)
 
-        total = roadmap_total(
+        total = plan_total(
             plan, self.modules, self.specialisations
         )
 
@@ -273,7 +276,7 @@ class RoadmapTotalTests(unittest.TestCase):
             self.by_id["BUS-061033S"],
         ])
 
-        total = roadmap_total(
+        total = plan_total(
             plan, self.modules, self.specialisations
         )
 
@@ -286,7 +289,7 @@ class RoadmapTotalTests(unittest.TestCase):
             self.by_id["LANG-ES-A1"],
         ])
 
-        total = roadmap_total(
+        total = plan_total(
             plan, self.modules, self.specialisations
         )
 
@@ -298,7 +301,7 @@ class RoadmapTotalTests(unittest.TestCase):
             self.by_id["BUS-061033S"],
         ])
 
-        total = roadmap_total(
+        total = plan_total(
             plan, self.modules, self.specialisations
         )
 
@@ -337,37 +340,8 @@ class ProgressBarTests(unittest.TestCase):
         self.assertEqual(len(bar), 22)
 
 
-class NameWidthTests(unittest.TestCase):
-    """US9: the name column fits the longest line on the screen."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.groups, cls.modules, cls.specialisations, cls.electives = (
-            load_all()
-        )
-        cls.module_names = []
-        for module in cls.modules:
-            cls.module_names.append(module.name)
-
-    def test_empty_list_uses_the_minimum(self):
-        self.assertEqual(name_width([]), 31)
-
-    def test_short_name_uses_the_minimum(self):
-        self.assertEqual(name_width(["Statistics 1"]), 31)
-
-    def test_all_module_names_fit_the_longest(self):
-        self.assertEqual(name_width(self.module_names), 44)
-
-    def test_specialisation_label_widens_the_column(self):
-        names = self.module_names + [
-            "Business Analytics and Data Science modules",
-        ]
-
-        self.assertEqual(name_width(names), 46)
-
-
-class ShowRoadmapTests(unittest.TestCase):
-    """US9: the printed roadmap follows the plan."""
+class ProgressLineTests(unittest.TestCase):
+    """US9: the progress line on the plan screen, on the real data."""
 
     @classmethod
     def setUpClass(cls):
@@ -387,58 +361,43 @@ class ShowRoadmapTests(unittest.TestCase):
             cls.by_id["BUS-061033S"],
         ]
 
-    def run_roadmap(self, plan):
-        """Run the screen with a mocked Enter and captured stdout."""
-        with patch("builtins.input", return_value="") as mocked:
-            with redirect_stdout(io.StringIO()) as output:
-                show_roadmap(
-                    plan, self.modules, self.groups,
-                    self.specialisations,
-                )
-        return output.getvalue(), mocked
+    def test_empty_plan_is_132_of_180(self):
+        plan = make_plan(specialisation_id=None)
 
-    def test_nine_ects_shows_177_and_the_missing_line(self):
+        line = progress_line(plan, self.modules, self.specialisations)
+
+        self.assertEqual(
+            line, "Total [##############------] 132/180 ECTS (73%)"
+        )
+
+    def test_nine_ects_is_177_and_rounds_down(self):
         plan = make_plan(electives=self.nine)
 
-        output, mocked = self.run_roadmap(plan)
+        line = progress_line(plan, self.modules, self.specialisations)
 
-        self.assertIn("177/180 ECTS (98%)", output)
-        self.assertIn("[###################-]", output)
-        self.assertIn(
-            "  Electives: 9/12 ECTS — 3 ECTS missing", output
+        # 177 * 100 // 180 = 98, so 98% and not 98.3%
+        self.assertEqual(
+            line, "Total [###################-] 177/180 ECTS (98%)"
         )
-        self.assertEqual(mocked.call_count, 1)
 
-    def test_no_specialisation_still_renders(self):
-        plan = make_plan(specialisation_id=None, electives=self.nine)
-
-        output, mocked = self.run_roadmap(plan)
-
-        self.assertIn("Specialisation — not chosen yet", output)
-        self.assertIn("141/180 ECTS (78%)", output)
-        self.assertEqual(mocked.call_count, 1)
-
-    def test_twelve_ects_prints_no_elective_line(self):
+    def test_complete_plan_is_full(self):
         plan = make_plan(electives=self.twelve)
 
-        output, mocked = self.run_roadmap(plan)
+        line = progress_line(plan, self.modules, self.specialisations)
 
-        self.assertNotIn("missing", output)
-        self.assertNotIn("over the limit", output)
-        self.assertIn("180/180 ECTS (100%)", output)
+        self.assertEqual(
+            line, "Total [####################] 180/180 ECTS (100%)"
+        )
 
-    def test_roadmap_follows_a_change(self):
+    def test_line_follows_a_change(self):
         plan = make_plan(electives=self.nine[:])
 
-        first, first_mocked = self.run_roadmap(plan)
+        first = progress_line(plan, self.modules, self.specialisations)
         plan.add_elective(self.by_id["LANG-ZH-A1"])
-        second, second_mocked = self.run_roadmap(plan)
+        second = progress_line(plan, self.modules, self.specialisations)
 
         self.assertIn("177/180 ECTS (98%)", first)
         self.assertIn("180/180 ECTS (100%)", second)
-        self.assertNotEqual(first, second)
-        self.assertEqual(first_mocked.call_count, 1)
-        self.assertEqual(second_mocked.call_count, 1)
 
 
 if __name__ == "__main__":

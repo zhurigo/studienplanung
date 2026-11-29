@@ -27,6 +27,7 @@ from planner.display import filter_by_group, show_degree_plan
 from planner.choices import choose_specialisation, plan_electives
 from planner.plan_service import electives_by_category
 from planner.prompts import ask_menu
+from planner.rules import progress_line, show_plan_problems
 
 
 def show_plan_screen(plan, modules, groups, specialisations, electives):
@@ -38,8 +39,11 @@ def show_plan_screen(plan, modules, groups, specialisations, electives):
         show_degree_plan(modules, groups, plan, specialisations)
 
         # 2. The progress line towards 180 ECTS (US9)
+        print()
+        print(progress_line(plan, modules, specialisations))
 
         # 3. The plan check: every problem, or a success message (US7)
+        show_plan_problems(plan, specialisations, electives)
 
         # 4. The menu: 1. Filter, 2. Specialisation, 3. Electives, 0. Back
         print()

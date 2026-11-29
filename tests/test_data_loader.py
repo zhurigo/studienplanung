@@ -10,6 +10,7 @@ Run with:  python -m unittest discover tests
 import tempfile
 import unittest
 from pathlib import Path
+
 from unittest.mock import patch
 from planner.errors import DataError
 from planner.data_loader import load_electives, load_modules
