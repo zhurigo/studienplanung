@@ -4,17 +4,19 @@ The classes that hold the data.
 Owner: whole team for the basic classes (CW 42), then
        Thalita adds the StudentPlan methods for stories 4, 5 and 6.
 
-Classes to write:
+Classes:
   Module          name, semester, group, ects, project_based
   Specialisation  id, name, focus, modules, builds_on, careers
   Elective        id, name, category, ects, semester, campus
-  StudentPlan     specialisation_id (one or none), electives (list)
+  StudentPlan     specialisation_id (one or none), electives (list),
+                  elective_semesters (semester picked per elective)
 
-StudentPlan needs, for example:
-  - choosing / replacing the specialisation     (story 4, Thalita)
-  - adding an elective, max 12 ECTS, no doubles  (story 5, Thalita)
-  - removing an elective                         (story 6, Thalita)
-  - total elective ECTS                          (used by stories 7 and 9)
+StudentPlan methods:
+  - choosing / replacing the specialisation         (story 4, Thalita)
+  - adding an elective, max 12 ECTS, no doubles      (story 5, Thalita)
+  - max 6 ECTS of electives per semester, 2 to 8     (story 5, Thalita)
+  - moving or removing an elective                   (story 6, Thalita)
+  - total elective ECTS                              (used by stories 7 and 9)
 
 Useful: classes, or @dataclass from the dataclasses module
 """
@@ -130,21 +132,23 @@ class StudentPlan:
         return self.semester_elective_ects(semester, without) + elective.ects <= MAX_ELECTIVE_ECTS_PER_SEMESTER
 
     def fill_missing_semesters(self):
-        """Give every elective without a semester the first free one of its season,
-        e.g. in a plan saved before the semesters were picked.
-        HS = 3 or 5, FS = 4 or 6, HS/FS = any. If none is free, the first one of its season."""
+        """Give electives without a semester (old saved plans) the first one with room.
+        HS = odd semesters, FS = even ones, HS/FS = any. If none has room, the first one of its term."""
         for elective in self.electives:
             if elective.id not in self.elective_semesters:
-                if elective.semester == "HS":
-                    options = [3, 5]
-                elif elective.semester == "FS":
-                    options = [4, 6]
-                else:
-                    options = [3, 4, 5, 6]
-                # The first semester that has no elective yet
+                # the semesters 2 to 8 in its term
+                options = []
+                for semester in ELECTIVE_SEMESTERS:
+                    if elective.semester == "HS" and semester % 2 == 1:
+                        options.append(semester)
+                    elif elective.semester == "FS" and semester % 2 == 0:
+                        options.append(semester)
+                    elif elective.semester == "HS/FS":
+                        options.append(semester)
+                # the first one with room (max 6 ECTS)
                 chosen = options[0]
                 for semester in options:
-                    if semester not in self.elective_semesters.values():
+                    if self.fits_semester(elective, semester):
                         chosen = semester
                         break
                 self.elective_semesters[elective.id] = chosen

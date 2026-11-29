@@ -7,7 +7,7 @@ User stories:
   3. See a specialisation's details before choosing it      (Step 5)
   4. Choose one specialisation, confirm before replacing    (Step 6)
   5. Add an elective: first pick a category, then a module  (Step 7)
-  6. Remove or swap an elective                             (Step 7)
+  6. Remove, move or swap an elective                       (Step 7)
 
 US3 and US4 share one view, so they sit together in one section: the list of
 specialisations, then the details of the one picked (show_specialisation_details,
@@ -15,8 +15,9 @@ written by Angelica for US3), then the choice (US4).
 
 Checks:
   - menu numbers in range, y/n only y or n      (prompts.py)
-  - no duplicate electives, ECTS limit,
-    a free semester in the right season         (StudentPlan in models.py)
+  - no duplicate electives, max 12 ECTS,
+    max 6 ECTS per semester                     (StudentPlan in models.py)
+  - the elective's term, HS or FS               (fits_season)
 
 This file only asks the questions and shows the answers.
 Colours and messages are in styling.py.
@@ -116,7 +117,7 @@ def term(semester):
 
 
 def ects_note(plan, detail=""):
-    """Bottom of the message: optional detail, then the electives bar (✅ at 12 ECTS, ⏳ before)."""
+    """Bottom of the message: optional detail, then the electives bar (💯 at 12 ECTS, ⏳ before)."""
     used = plan.total_elective_ects()
     note = ""
     if detail != "":
@@ -338,7 +339,7 @@ def ask_semester(elective, semesters):
     """Ask in which of the semesters to take the elective. Returns 0 for back."""
     options = []
     for semester in semesters:
-        # Semesters 3 and 4 are year 2, 5 and 6 are year 3
+        # semester 2 is year 1, 3 and 4 are year 2, and so on
         year = (semester + 1) // 2
         options.append((f"Semester {semester}", f"{semester_label(semester)}   year {year}"))
     print()
