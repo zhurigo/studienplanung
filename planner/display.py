@@ -56,19 +56,16 @@ def semester_label(semester):
 # --- Chosen electives in semesters 2 to 8 (Thalita, US5) ---
 
 def place_electives(plan):
-    """Sort the chosen electives by semester. Returns the electives and ECTS per semester."""
+    """Sort the chosen electives by semester. No plan: every semester is empty."""
     placed = {}
-    ects_per_semester = {}
     for semester in ELECTIVE_SEMESTERS:
         placed[semester] = []
-        ects_per_semester[semester] = 0
     if plan is None:
-        return placed, ects_per_semester
+        return placed
     for elective in plan.electives:
         semester = plan.semester_of(elective.id)
         placed[semester].append(elective)
-        ects_per_semester[semester] = ects_per_semester[semester] + elective.ects
-    return placed, ects_per_semester
+    return placed
 
 
 # --- US1: the degree plan ---
@@ -85,7 +82,7 @@ def show_degree_plan(modules, groups, plan=None, specialisations=None):
         shorts[group["name"]] = group["short"]
 
     # Place the chosen electives (Thalita, US5)
-    electives_placed, elective_ects = place_electives(plan)
+    electives_placed = place_electives(plan)
 
     # Find the chosen specialisation and place its modules
     placed = {6: [], 7: [], 8: []}

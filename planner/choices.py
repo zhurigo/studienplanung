@@ -144,11 +144,6 @@ def selected_line(plan):
     return f"Selected: {plan.total_elective_ects()}/{MAX_ELECTIVE_ECTS} ECTS"
 
 
-def where(plan, elective):
-    """The semester picked for the elective, e.g. 'S3'."""
-    return f"S{plan.semester_of(elective.id)}"
-
-
 def electives_by_semester(plan):
     """The chosen electives sorted by semester (2 to 8)."""
     ordered = []
@@ -172,7 +167,8 @@ def chosen_options(plan):
     """One line per elective in the plan: name, semester and ECTS."""
     options = []
     for elective in electives_by_semester(plan):
-        options.append((elective.name, f"{where(plan, elective):<4}{ects(elective.ects)}"))
+        semester = f"S{plan.semester_of(elective.id)}"
+        options.append((elective.name, f"{semester:<4}{ects(elective.ects)}"))
     return options
 
 
@@ -227,7 +223,7 @@ def add_elective(plan, electives_by_category):
     # Stay here until the student picks 0 in the categories
     while True:
         # 1. Ask for a category, 0 goes back to Plan electives
-        category = ask_category(plan, electives_by_category, "Categories", "Pick a category to see its electives")
+        category = ask_category(electives_by_category)
         if category is None:
             return
 
@@ -244,17 +240,14 @@ def add_elective(plan, electives_by_category):
 
 # --- Picking from the electives catalogue ---
 
-def ask_category(plan, electives_by_category, title, description):
+def ask_category(electives_by_category):
     """Ask for a category, with how many electives it has. Returns its name, or None for back."""
     categories = []
     options = []
     for category in electives_by_category:
-        count = 0
-        for elective in electives_by_category[category]:
-            count = count + 1
         categories.append(category)
-        options.append(f"{category} ({count})")
-    show_header(title, description)
+        options.append(f"{category} ({len(electives_by_category[category])})")
+    show_header("Categories", "Pick a category to see its electives")
     number = ask_menu(options)
     if number == 0:
         return None
