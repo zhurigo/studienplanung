@@ -29,32 +29,10 @@ def ask_number(prompt, low, high):
             number = int(answer)
             if number >= low and number <= high:
                 return number
-<<<<<<< ours
         if low == high:
             show_warning(f"Please enter {low}")
         else:
             show_warning(f"Please enter a number from {low} to {high}")
-=======
-        print()
-        print(f"{WARNING}! Please enter a number from {low} to {high}{RESET}")
-def ask_optional_number(promt, low, high, back=None):
-    """Ask for a number, or return None when the user press Enter."""
-    While True:
-    print()
-    answer = input(f"{BOLD}{prompt}{RESET}").strip()
-
-    if answer == "":
-        return None
-    if answer.isdigit()
-        number = int(answer)
-        if low <= number <= high or number == back:
-            return number
-        show_warning(f"Please enter a number from {low} to {high}.")
-
-
-
-
->>>>>>> theirs
 
 
 def ask_yes_no(prompt):
