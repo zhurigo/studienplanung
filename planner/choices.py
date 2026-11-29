@@ -17,7 +17,7 @@ Checks:
   - menu numbers in range, y/n only y or n      (prompts.py)
   - no duplicate electives, max 12 ECTS,
     max 6 ECTS per semester                     (StudentPlan in models.py)
-  - the elective's term, HS or FS               (fits_season)
+  - the elective's term, HS or FS               (fits_term)
 
 This file only asks the questions and shows the answers.
 Colours and messages are in styling.py.
@@ -149,7 +149,7 @@ def electives_by_semester(plan):
 
 
 def show_selected(plan):
-    # The counter, then one line per elective: semester, name and ECTS
+    """The counter, then one line per elective: name, semester and ECTS."""
     print(f"{BOLD}{selected_line(plan)}{RESET}\n")
     colour = GROUP_COLOURS["Electives"]
     for elective in electives_by_semester(plan):
@@ -179,14 +179,14 @@ def plan_electives(plan, electives_by_category):
             show_selected(plan)
             print()
 
-        # 2. Move only shows up when there is something to move
+        # 2. Move and Remove only show up when there are electives
         options = ["Add an elective"]
         if plan.electives != []:
             options.append("Move an elective")
-        options.append("Remove an elective")
+            options.append("Remove an elective")
         number = ask_menu(options, note=note)
 
-        # 3. Pick by text, the numbers change when Move is hidden
+        # 3. Pick by text, so it works with or without Move and Remove
         if number == 0:
             return
         action = options[number - 1]
@@ -296,7 +296,7 @@ def try_to_add(plan, elective):
         offer_swap(plan, elective)
         return
 
-    # 3. No free semester in its season: say so and add nothing
+    # 3. No semester in its term has room: add nothing
     semesters = free_semesters(plan, elective)
     if semesters == []:
         show_warning(f"No free semester for {elective.name}\n   electives are limited to 6 ECTS per semester")
@@ -315,8 +315,8 @@ def try_to_add(plan, elective):
 
 # --- US5: pick the semester of an elective ---
 
-def fits_season(elective, semester):
-    """True if the elective is taught in the semester's season.
+def fits_term(elective, semester):
+    """True if the elective is taught in the semester's term.
     Odd semesters are autumn (HS), even ones spring (FS), HS/FS fits both."""
     if elective.semester == "HS/FS":
         return True
@@ -325,12 +325,12 @@ def fits_season(elective, semester):
     return elective.semester == "FS"
 
 
-def free_semesters(plan, elective, swapped_out=None):
+def free_semesters(plan, elective, without=None):
     """Semesters in the elective's term that still have room (max 6 ECTS).
-    In a swap, swapped_out doesn't count."""
+    The elective in without (swapped out or moved) doesn't count."""
     free = []
     for semester in ELECTIVE_SEMESTERS:
-        if fits_season(elective, semester) and plan.fits_semester(elective, semester, swapped_out):
+        if fits_term(elective, semester) and plan.fits_semester(elective, semester, without):
             free.append(semester)
     return free
 
@@ -356,12 +356,7 @@ def ask_semester(elective, semesters):
 
 def remove_elective(plan):
     """Story 6: remove an elective from the plan."""
-    # 1. Nothing to remove, go back
-    if plan.electives == []:
-        show_warning("You have no electives to remove")
-        return
-
-    # 2. Pick the elective, 0 goes back
+    # 1. Pick the elective, 0 goes back
     show_header("Remove an elective")
     print(f"{BOLD}{selected_line(plan)}{RESET}")
     print()
@@ -369,7 +364,7 @@ def remove_elective(plan):
     if number == 0:
         return
 
-    # 3. Remove it and show the new counter
+    # 2. Remove it and show the new counter
     elective = electives_by_semester(plan)[number - 1]
     semester = plan.semester_of(elective.id)
     plan.remove_elective(elective.id)
