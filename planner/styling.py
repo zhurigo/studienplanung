@@ -35,6 +35,7 @@ SUCCESS_MARK = "✅ "
 KEPT_MARK = "🔒 "
 ERROR_MARK = "❌ "
 NOTE_MARK = "⚠️  "
+INCOMPLETE_MARK = "⏳ "
 
 
 # Group label column in the degree plan and the roadmap, e.g. "Business Admin."
@@ -74,6 +75,12 @@ def wrap(text, width=APP_WIDTH):
 def ects(value):
     """An ECTS value for a row, e.g. ' 3 ECTS', so 3 and 12 line up"""
     return f"{value:>2} ECTS"
+
+
+def blocks(used, total):
+    """Draw used/total as a capsule bar: ▰▰▰▱▱"""
+    used = max(0, min(used, total))
+    return f"{'▰' * used}{DIM}{'▱' * (total - used)}{RESET}"
 
 
 def bullet(left, right="", width=APP_WIDTH):

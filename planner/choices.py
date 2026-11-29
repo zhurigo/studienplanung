@@ -74,7 +74,7 @@ def choose_specialisation(plan, specialisations):
         # 3. Ask for a valid number, 0 goes back to the degree plan
         note = ""
         if current is None:
-            note = f"{NOTE_MARK}No specialisation chosen yet"
+            note = f"{NOTE_MARK}No specialisation selected yet"
         number = ask_menu(options, note=note)
         if number == 0:
             return
@@ -115,10 +115,15 @@ def term(semester):
 
 
 def ects_note(plan, detail=""):
-    """A dim second message line with the new total, e.g. '   S6 · FS 2029 · 9/12 ECTS selected'."""
+    """Bottom of the message: optional detail, then the electives bar (✅ at 12 ECTS, ⏳ before)."""
+    used = plan.total_elective_ects()
+    note = ""
     if detail != "":
-        detail = detail + " · "
-    return f"\n   {DIM}{detail}{plan.total_elective_ects()}/12 ECTS selected{RESET}"
+        note = f"\n   {DIM}{detail}{RESET}"
+    mark = INCOMPLETE_MARK
+    if used >= 12:
+        mark = SUCCESS_MARK
+    return f"{note}\n\n{mark}Electives {blocks(used, 12)}  {used}/12 ECTS"
 
 
 def selected_line(plan):
@@ -142,13 +147,7 @@ def electives_by_semester(plan):
 
 
 def show_selected(plan):
-    """The counter, then the chosen electives sorted by semester."""
-    # 1. Nothing chosen yet: a note instead of "Selected: 0/12 ECTS"
-    if plan.electives == []:
-        print(f"{NOTE_MARK}No electives selected yet")
-        return
-
-    # 2. The counter, then one line per elective: semester, name and ECTS
+    # The counter, then one line per elective: semester, name and ECTS
     print(f"{BOLD}{selected_line(plan)}{RESET}\n")
     colour = GROUP_COLOURS["Electives"]
     for elective in electives_by_semester(plan):
