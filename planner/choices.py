@@ -105,12 +105,13 @@ def choose_specialisation(plan, specialisations):
             pause()
             continue
 
-        # 6. Choose it, or 0 goes back to the list
-        if ask_menu(["Choose as specialisation"]) == 0:
-            continue
+        # 6. Nothing chosen yet: ask to choose it, n goes back to the list
+        if current is None:
+            if not ask_yes_no(f"Choose {choice.name} as your specialisation?"):
+                continue
 
         # 7. A different one is already chosen: confirm before replacing (US4 AC3)
-        if current is not None:
+        else:
             if not ask_yes_no(f"Replace {current} with {choice.name}?"):
                 show_kept(f"Kept {current}")
                 continue
