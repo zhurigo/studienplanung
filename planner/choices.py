@@ -16,17 +16,28 @@ written by Angelica for US3), then the choice (US4).
 Checks:
   - menu numbers in range, y/n only y or n      (prompts.py)
   - no duplicate electives, max 12 ECTS,
-    max 6 ECTS per semester                     (StudentPlan in models.py)
-  - the elective's term, HS or FS               (fits_term)
+    max 6 ECTS per semester, the right term     (models.py)
 
 This file only asks the questions and shows the answers.
 Colours and messages are in styling.py.
 """
 
 from planner.display import place_specialisation, semester_label
-from planner.models import ELECTIVE_SEMESTERS, MAX_ELECTIVE_ECTS, MAX_ELECTIVE_ECTS_PER_SEMESTER
+from planner.models import ELECTIVE_SEMESTERS, MAX_ELECTIVE_ECTS, MAX_ELECTIVE_ECTS_PER_SEMESTER, fits_term
 from planner.prompts import ask_menu, ask_yes_no, pause
-from planner.styling import BOLD, DIM, GROUP_COLOURS, COMPLETE_MARK, INCOMPLETE_MARK, NOTE_MARK, RESET, SUCCESS_MARK, blocks, ects, fit, wrap, show_bullet, show_header, show_kept, show_row, selected, show_semester, show_success, show_warning
+from planner.styling import (
+    BOLD, COMPLETE_MARK, DIM, GROUP_COLOURS, INCOMPLETE_MARK, NOTE_MARK, RESET, SUCCESS_MARK,
+    blocks, ects, fit, selected, wrap,
+    show_bullet, show_header, show_kept, show_row, show_semester, show_success, show_warning,
+)
+
+
+# short campus names for the electives list
+CAMPUS_CODES = {"Basel": "BS", "Olten": "OL", "Windisch": "WI", "Online": "ON"}
+CAMPUS_LEGEND = "BS Basel · OL Olten · WI Windisch · ON Online"
+
+# shown when no semester has room for an elective
+SEMESTER_FULL = f"electives are limited to {MAX_ELECTIVE_ECTS_PER_SEMESTER} ECTS per semester"
 
 
 # --- US3 + US4: specialisation ---
@@ -109,11 +120,7 @@ def choose_specialisation(plan, specialisations):
         return
 
 
-# --- US5 + US6: plan electives ---
-
-# shown when no semester has room for an elective
-SEMESTER_FULL = f"electives are limited to {MAX_ELECTIVE_ECTS_PER_SEMESTER} ECTS per semester"
-
+# --- Helpers for the electives screens ---
 
 def term(semester):
     """The semester with its term, e.g. 3 -> 'S3 · HS 2027'."""
@@ -177,6 +184,8 @@ def ask_chosen_elective(plan):
     # lists start at 0, the menu at 1
     return electives_by_semester(plan)[number - 1]
 
+
+# --- US5 + US6: plan electives ---
 
 def plan_electives(plan, electives_by_category):
     """Stories 5 and 6: add, move or remove electives until the student picks 0."""
@@ -253,10 +262,6 @@ def ask_category(plan, electives_by_category, title, description):
     return categories[number - 1]
 
 
-CAMPUS_CODES = {"Basel": "BS", "Olten": "OL", "Windisch": "WI", "Online": "ON"}
-CAMPUS_LEGEND = "BS Basel · OL Olten · WI Windisch · ON Online"
-
-
 def campus_codes(elective):
     """The campus as short codes, e.g. ['Olten', 'Windisch'] -> 'OL WI'."""
     codes = ""
@@ -327,16 +332,6 @@ def try_to_add(plan, elective):
 
 
 # --- US5: pick the semester of an elective ---
-
-def fits_term(elective, semester):
-    """True if the elective is taught in the semester's term.
-    Odd semesters are autumn (HS), even ones spring (FS), HS/FS fits both."""
-    if elective.semester == "HS/FS":
-        return True
-    if semester % 2 == 1:
-        return elective.semester == "HS"
-    return elective.semester == "FS"
-
 
 def free_semesters(plan, elective, without=None):
     """Semesters in the elective's term that still have room (max 6 ECTS).

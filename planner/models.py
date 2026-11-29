@@ -67,6 +67,16 @@ MAX_ELECTIVE_ECTS_PER_SEMESTER = 6
 ELECTIVE_SEMESTERS = list(range(2, 9))
 
 
+def fits_term(elective, semester):
+    """True if the elective is taught in the semester's term.
+    Odd semesters are autumn (HS), even ones spring (FS), HS/FS fits both."""
+    if elective.semester == "HS/FS":
+        return True
+    if semester % 2 == 1:
+        return elective.semester == "HS"
+    return elective.semester == "FS"
+
+
 class StudentPlan:
     """The student's plan: one specialisation (or none) and a list of electives."""
 
@@ -104,11 +114,15 @@ class StudentPlan:
         return False
 
     def add_elective(self, elective, semester=None):
-        """Add the elective if it's new and still fits in 12 ECTS. Returns True if added."""
+        """Add the elective if it's new and still fits in 12 ECTS. Returns True if added.
+        With a semester, it also has to fit the term and the 6 ECTS limit."""
         if self.has_elective(elective.id):
             return False
         if elective.ects > self.ects_left():
             return False
+        if semester is not None:
+            if not fits_term(elective, semester) or not self.fits_semester(elective, semester):
+                return False
         self.electives.append(elective)
         if semester is not None:
             self.elective_semesters[elective.id] = semester
@@ -140,11 +154,7 @@ class StudentPlan:
                 # the semesters 2 to 8 in its term
                 options = []
                 for semester in ELECTIVE_SEMESTERS:
-                    if elective.semester == "HS" and semester % 2 == 1:
-                        options.append(semester)
-                    elif elective.semester == "FS" and semester % 2 == 0:
-                        options.append(semester)
-                    elif elective.semester == "HS/FS":
+                    if fits_term(elective, semester):
                         options.append(semester)
                 # the first one with room (max 6 ECTS)
                 chosen = options[0]
@@ -157,9 +167,16 @@ class StudentPlan:
     # --- US6 (Thalita) ---
 
     def move_elective(self, elective_id, semester):
-        """Put an elective that is already in the plan in another semester."""
-        if self.has_elective(elective_id):
-            self.elective_semesters[elective_id] = semester
+        """Put an elective that is already in the plan in another semester.
+        Returns True if moved, False if the term or the 6 ECTS limit doesn't allow it."""
+        for elective in self.electives:
+            if elective.id == elective_id:
+                # it leaves its old semester, so it doesn't count there
+                if not fits_term(elective, semester) or not self.fits_semester(elective, semester, elective):
+                    return False
+                self.elective_semesters[elective_id] = semester
+                return True
+        return False
 
     def remove_elective(self, elective_id):
         """Remove the elective with this id from the plan."""
