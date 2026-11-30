@@ -25,7 +25,7 @@ from planner.models import StudentPlan
 from planner.plan_screen import show_plan_screen
 from planner.plan_service import load_catalogue, load_saved_plan, save_current_plan
 from planner.prompts import ask_menu, ask_yes_no
-from planner.rules import REQUIRED_ELECTIVE_ECTS
+from planner.rules import REQUIRED_ELECTIVE_ECTS, TOTAL_ECTS, plan_total
 from planner.styling import APP_WIDTH, BOLD, DIM, LABEL_WIDTH, RESET, ects, fit, show_error, show_header, show_success
 
 
@@ -77,10 +77,39 @@ def plan_summary(plan, specialisations):
     return summary
 
 
-def show_goodbye():
+def show_goodbye(plan=None, modules=None, specialisations=None):
     print()
+    print("-" * APP_WIDTH)
+    print()
+
+    if plan is not None:
+        # The specialisation's name (the plan only stores the id)
+        name = "none yet"
+        for specialisation in specialisations:
+            if specialisation.id == plan.specialisation_id:
+                name = specialisation.name
+
+        rows = [
+            ("Specialisation", name),
+            ("Electives", f"{plan.total_elective_ects()}/{REQUIRED_ELECTIVE_ECTS} ECTS"),
+            ("Degree", f"{plan_total(plan, modules, specialisations)}/{TOTAL_ECTS} ECTS"),
+        ]
+        # The rows stay one block with the labels lined up, the block itself is centred
+        block_width = 0
+        for label, value in rows:
+            block_width = max(block_width, LABEL_WIDTH + len(value))
+        indent = " " * ((APP_WIDTH - block_width) // 2)
+
+        print(f"{BOLD}{'Your plan so far':^{APP_WIDTH}}{RESET}")
+        print()
+        for label, value in rows:
+            print(f"{indent}{DIM}{label:<{LABEL_WIDTH}}{RESET}{value}")
+        print()
+
     print(f"{BOLD}{'Thanks for using the BIT Study Planner':^{APP_WIDTH}}{RESET}")
-    print(f"{DIM}{'Good luck with your studies at FHNW 🍀':^{APP_WIDTH}}{RESET}")
+    print(f"{'Good luck with your studies at FHNW 🍀':^{APP_WIDTH - 1}}")
+    print()
+    print("-" * APP_WIDTH)
     print()
 
 
@@ -166,7 +195,7 @@ def main():
                 show_success("Plan saved to my_plan.json")
                 unsaved = False
 
-    show_goodbye()
+    show_goodbye(plan, modules, specialisations)
 
 
 if __name__ == "__main__":
