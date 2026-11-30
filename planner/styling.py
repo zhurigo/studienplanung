@@ -62,6 +62,13 @@ def fit(left, right="", width=APP_WIDTH):
     return left + " " * space + right
 
 
+def visible(text):
+    """The text without colour codes, to measure how wide it looks on screen"""
+    for code in [GREEN, BOLD, ITALIC, DIM, RESET]:
+        text = text.replace(code, "")
+    return text
+
+
 def wrap(text, width=APP_WIDTH):
     """Break the text between words, so no line is wider than width"""
     lines = []
@@ -69,7 +76,7 @@ def wrap(text, width=APP_WIDTH):
     for word in text.split(" "):
         if line == "":
             line = word
-        elif len(line) + 1 + len(word) <= width:
+        elif len(visible(line)) + 1 + len(visible(word)) <= width:
             line = line + " " + word
         else:
             lines.append(line)
@@ -143,7 +150,11 @@ def show_success(message):
 def show_warning(message):
     """❗️ The answer can't be used, e.g. 'Please enter a number from 0 to 4'"""
     print()
-    print(f"{WARNING_MARK}{message}")
+    # Long lines break at the app width, the next lines start under the text
+    lines = []
+    for line in str(message).split("\n"):
+        lines.append(wrap(line.strip(), APP_WIDTH - 3))
+    print(WARNING_MARK + "\n".join(lines).replace("\n", "\n   "))
 
 
 def show_error(message):

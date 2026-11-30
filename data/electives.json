@@ -216,6 +216,20 @@
         "campus": ["Windisch"]
       },
       {
+        "id": "TECH-UX",
+        "name": "User Experience",
+        "ects": 3,
+        "semester": "FS",
+        "campus": ["Olten"]
+      },
+      {
+        "id": "TECH-UXUI",
+        "name": "UX / UI Interaction",
+        "ects": 3,
+        "semester": "HS",
+        "campus": ["Basel"]
+      },
+      {
         "id": "TECH-WEBGCMK",
         "name": "Web 3.0: Gaming, Community & Cryptoassets",
         "ects": 3,
@@ -277,14 +291,14 @@
     "Job Reflection": [
       {
         "id": "JOB-REFBP1",
-        "name": "Job Reflection 1",
+        "name": "Job Reflection",
         "ects": 6,
         "semester": "HS",
         "campus": ["Olten"]
       },
       {
         "id": "JOB-060693S1",
-        "name": "Reflection Job Experience 3",
+        "name": "Reflection Job Experience",
         "ects": 6,
         "semester": "FS",
         "campus": ["Basel", "Windisch"]
