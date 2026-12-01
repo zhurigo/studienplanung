@@ -8,11 +8,11 @@ In the BIT programme you pick one of three specialisations and 12 ECTS of electi
 
 ## What it does
 
-- **Shows the degree plan**: all modules per semester, filterable by group (e.g. Information Technology).
-- **Lets you explore** the three specialisations (Business Analytics and Data Science, Digital Business Management, Digital Trust) and the elective categories.
-- **Builds your plan**: one specialisation (36 ECTS — 30 core modules plus 6 flexible) plus 12 ECTS of electives (any mix of 2, 3, 5 or 6 ECTS), with an ECTS counter that stops at 12.
-- **Lets you swap**: remove an elective and add another in its place (swap = remove, then add); the roadmap changes with it.
-- **Shows your roadmap**: your personal 180-ECTS plan per semester, with your specialisation and electives in place, the remaining elective ECTS flagged as still to fill, and a progress bar toward 180.
+- **Shows the degree plan**: all modules per semester with your specialisation and electives in place, filterable by group (e.g. Information Technology).
+- **Lets you explore and choose** a specialisation in one view (Business Analytics and Data Science, Digital Business Management, Digital Trust): see its modules and careers, then choose it. Electives are browsed by category.
+- **Builds your plan**: one specialisation (6 modules × 6 ECTS = 36 ECTS) plus 12 ECTS of electives (any mix of 2, 3, 5 or 6 ECTS, at most 6 per semester, from semester 2 on), with an ECTS counter that stops at 12.
+- **Lets you change it**: swap an elective that doesn't fit for one you have, move one to another semester, or remove it; the plan changes with it.
+- **Shows your progress**: a progress bar toward 180 ECTS under the degree plan, with what is still to fill.
 - **Checks and saves**: warns about problems in the plan and saves it to `my_plan.json`.
 
 ## Scope (MVP)
@@ -99,225 +99,223 @@ Each team member implements three user stories. The last column shows which cour
 
 | Criterion            | Where                                            | Description                                                |
 | -------------------- | ------------------------------------------------ | ---------------------------------------------------------- |
-| Interactive console  | main.py, planner/prompts.py                      | Menu loop until 0; ask_number(), ask_yes_no(), show_menu() |
+| Interactive console  | main.py, planner/prompts.py                      | Menu loop until 0; ask_number(), ask_yes_no(), ask_menu()  |
 | Data validation      | prompts.py, rules.py, storage.py, data_loader.py | Input, loaded file, data files                             |
 | File reading/writing | data_loader.py, storage.py                       | Reads, saves and loads json files                          |
 
 ## How it works
 
-A step-by-step walkthrough of a typical session.
+A step-by-step walkthrough of a typical session. Every menu takes a number; anything else is asked again.
 
 ### Step 1: Start and welcome
 
 The app loads the data files from the `data/` folder and shows how much it found. If a file is missing or broken, it prints an error and stops.
 
 ```
-╔════════════════════════════════════════════════════════════════════╗
-║                                                                    ║
-║                                                                    ║
-║                  Welcome to the BIT Study Planner                  ║
-║                                                                    ║
-║         FHNW School of Business · Academic year 2026/2027          ║
-║                                                                    ║
-║                                                                    ║
-╚════════════════════════════════════════════════════════════════════╝
+╔═════════════════════════════════════════════════════════════════════════╗
+║                                                                         ║
+║                                                                         ║
+║                    Welcome to the BIT Study Planner                     ║
+║                                                                         ║
+║            FHNW School of Business · Academic year 2026/2027            ║
+║                                                                         ║
+║                                                                         ║
+╚═════════════════════════════════════════════════════════════════════════╝
 
-Loaded 28 modules, 3 specialisations and 50 electives
+Loaded 28 modules, 3 specialisations and 52 electives
 ```
 
 ### Step 2: Load a saved plan
 
-If a saved plan (`my_plan.json`) exists, the app asks whether to load it. Answer `y` or `n`.
+If a saved plan (`my_plan.json`) exists, the app asks whether to load it and shows what it holds.
 
 ```
-❯❯ A saved plan was found. Load it? (y/n): yes
-❗️ Please enter y or n
-
 ❯❯ A saved plan was found. Load it? (y/n): y
+
 ✅ Plan loaded
 
-     Specialisation: Business Analytics and Data Science
-     Electives (12/12 ECTS):
-       • Italian A1 (3 ECTS)
-       • Italian A2 (3 ECTS)
-       • Web 3.0: Gaming, Community & Cryptoassets (3 ECTS)
-       • Japanese Basic A1.1 (3 ECTS)
+   Specialisation: Business Analytics and Data Science
+   Electives:      12/12 ECTS
+
+     German Basic A1                                S3 · HS 2027     3 ECTS
+     Spanish intensive course A1/A2                 S4 · FS 2028     6 ECTS
+     Italian A1                                     S5 · HS 2028     3 ECTS
 ```
 
 ### Step 3: Main menu
 
-The main menu appears after every action. Enter the number of the option you want.
+The main menu comes back after every action.
 
 ```
-----------------------------------------------------------------------
-                              Main menu
-----------------------------------------------------------------------
+---------------------------------------------------------------------------
+                                 Main menu
+---------------------------------------------------------------------------
 
 1. View degree plan
-2. Explore specialisations
-3. Choose specialisation
-4. Plan electives
-5. Check my plan
-6. Roadmap
-7. Save plan
+2. Save plan
 0. Exit
 
-❯❯ Choose an option (0-7): abc
-❗️ Please enter a number from 0 to 7
+❯❯ Choose an option (0-2): abc
 
-❯❯ Choose an option (0-7): 1
+❗️ Please enter a number from 0 to 2
 ```
 
 ### Step 4: View degree plan
 
-Shows all modules per semester with their group and ECTS, including your electives and specialisation. You can then filter by group.
+Shows all eight semesters with their season, year and ECTS, including your specialisation and electives. Open slots are dim placeholders. Under the plan: the progress towards 180 ECTS and every problem the plan check finds, then the menu for the next three steps.
 
 ```
-----------------------------------------------------------------------
-                             Degree plan
-----------------------------------------------------------------------
+Semester 6  FS 2029 · 18 ECTS
 
-Semester 1  HS 2026 · 24 ECTS
+  Topics in Business Information Technology         Student Work     6 ECTS
+  Python / R                                        Specialisation   6 ECTS
+  Web Analytics                                     Specialisation   6 ECTS
 
-  Applied Mathematics 1                       Foundation       3 ECTS
-  Statistics 1                                Foundation       3 ECTS
-  Principles of Management                    Business Admin.  6 ECTS
-  Digital Business                            BIT              6 ECTS
-  Programming Foundations                     IT               6 ECTS
-...
+Semester 7  HS 2029 · 21 ECTS
 
-Total: 174/180 ECTS
+  Practical Project                                 Student Work     9 ECTS
+  AI / Machine Learning                             Specialisation   6 ECTS
+  Big Data                                          Specialisation   6 ECTS
 
-Filter by group:
-1. Foundation
-2. Business Admin.
-3. BIT
-4. IT
-5. Student Work
-6. Specialisation
-7. Electives
+Semester 8  FS 2030 · 24 ECTS
+
+  Bachelor Thesis                                   Student Work    12 ECTS
+  BADS Module 5                                     Specialisation   6 ECTS
+  BADS Module 6                                     Specialisation   6 ECTS
+
+Total [##################--] 168/180 ECTS (93%)
+
+❗️ Electives: 0/12 ECTS — 12 ECTS missing
+
+1. Filter
+2. Specialisation
+3. Electives
+0. Back
+```
+
+The progress bar and percentage are rounded down. With no specialisation or electives yet, the plan check lists those as missing too.
+
+### Step 5: Filter by group
+
+Shows only the modules of one group, with their semester.
+
+```
+---------------------------------------------------------------------------
+                                  Filter
+---------------------------------------------------------------------------
+                      Pick a group to see its modules
+
+1. Foundation                                                       24 ECTS
+2. Business Administration                                          21 ECTS
+3. Business Information Technology                                  33 ECTS
+4. Information Technology                                           27 ECTS
+5. Student Work                                                     27 ECTS
+6. Specialisation                                                   36 ECTS
+7. Electives                                                        12 ECTS
 0. Back
 
 ❯❯ Choose an option (0-7): 4
 
-Information Technology (27 ECTS)
-  S1  Programming Foundations                                   6 ECTS
-  S2  Advanced Programming                                      6 ECTS
-  S3  Database Technology                                       6 ECTS
-  S4  Web-based Applications                                    6 ECTS
-  S5  IT Security                                               3 ECTS
+---------------------------------------------------------------------------
+                          Information Technology
+---------------------------------------------------------------------------
+                                  27 ECTS
+
+  S1  Programming Foundations                                        6 ECTS
+  S2  Advanced Programming                                           6 ECTS
+  S3  Database Technology                                            6 ECTS
+  S4  Web-based Applications                                         6 ECTS
+  S5  IT Security                                                    3 ECTS
 
 ❯❯ Press Enter to return
 ```
 
-### Step 5: Explore specialisations
+### Step 6: Specialisation (explore and choose)
 
-Lists the three specialisations. Pick one to see its focus, its modules per semester and career paths.
+Exploring and choosing a specialisation happen in one view. Lists the three specialisations. Pick one to see its focus, its modules in semesters 6 to 8 and possible careers, then answer `y` to choose it; the app goes back to the degree plan with the modules in place. A specialisation is 6 modules × 6 ECTS = 36 ECTS.
 
 ```
-----------------------------------------------------------------------
-                       Explore specialisations
-----------------------------------------------------------------------
+---------------------------------------------------------------------------
+                              Specialisation
+---------------------------------------------------------------------------
+         Your specialisation fills semesters 6 to 8 with 36 ECTS.
+         Pick one to see its modules and careers, then choose it.
 
 1. Business Analytics and Data Science
 2. Digital Business Management
 3. Digital Trust
 0. Back
 
+⚠️  No specialisation selected yet
+
 ❯❯ Choose an option (0-3): 3
 
-----------------------------------------------------------------------
-                            Digital Trust
-----------------------------------------------------------------------
+---------------------------------------------------------------------------
+                               Digital Trust
+---------------------------------------------------------------------------
+          Cybersecurity, data protection, IS audit and compliance
 
-Cybersecurity, data protection, IS audit and compliance
+Semester 6  FS 2029 · 12 ECTS
 
-Semester 6
+  IS Auditing and Compliance                        Specialisation   6 ECTS
+  DT Module 4                                       Specialisation   6 ECTS
 
-  IS Auditing and Compliance                                    6 ECTS
-  DT Module 4                                                   6 ECTS
+Semester 7  HS 2029 · 12 ECTS
 
-Semester 7
+  Cybersecurity Management                          Specialisation   6 ECTS
+  Data Protection and Privacy                       Specialisation   6 ECTS
 
-  Cybersecurity Management                                      6 ECTS
-  Data Protection and Privacy                                   6 ECTS
-  DT Module 5                                                   3 ECTS
+Semester 8  FS 2030 · 12 ECTS
 
-Semester 8
-
-  DT Module 6                                                   3 ECTS
-
-Total: 30 ECTS
+  DT Module 5                                       Specialisation   6 ECTS
+  DT Module 6                                       Specialisation   6 ECTS
 
 Possible careers:
+
   • Cybersecurity Consultant
   • IS and IT Consultant
   • Compliance Officer
   • IS and IT Auditor
 
-❯❯ Press Enter to return
+❯❯ Choose Digital Trust as your specialisation? (y/n): y
+
+✅ Specialisation set to Digital Trust
 ```
 
-### Step 6: Choose specialisation
-
-Your plan can hold one specialisation. If you already chose one, the app asks before replacing it.
+Your plan holds one specialisation. Picking a different one later asks before replacing it:
 
 ```
-----------------------------------------------------------------------
-                        Choose specialisation
-              Your specialisation fills semesters 6 to 8
-----------------------------------------------------------------------
+❯❯ Replace Digital Trust with Business Analytics and Data Science? (y/n): n
 
-   ╭──────────────────────────────────────────────────────────────╮
-   │                           Selected                           │
-   │                                                              │
-   │                        Digital Trust                         │
-   ╰──────────────────────────────────────────────────────────────╯
-
-1. Business Analytics and Data Science
-2. Digital Business Management
-3. Digital Trust
-0. Back
-
-❯❯ Choose an option (0-3): 5
-❗️ Please enter a number from 0 to 3
-
-❯❯ Choose an option (0-3): 1
-
-❯❯ Replace it with Business Analytics and Data Science? (y/n): n
 🔒 Kept Digital Trust
 ```
 
 ### Step 7: Plan electives
 
-Add or remove electives. First pick a category, then a module; each elective shows its ECTS, term (HS = autumn, FS = spring) and campus. Electives are worth 2, 3, 5 or 6 ECTS each, so the number you pick varies — the total must reach exactly 12 ECTS. The counter never goes above 12 ECTS, and you can't pick the same elective twice. If an elective doesn't fit, the app offers to swap it straight away for one you already have.
+Electives must add up to exactly 12 ECTS, at most 6 ECTS per semester, in any semester from 2 to 8 where the elective is taught (HS = autumn = odd semesters, FS = spring = even ones). First pick a category, then an elective, then its semester; only semesters in its term with room are offered. You can't pick the same elective twice (✓ marks the ones you have). With no electives yet, the menu only offers `1. Add an elective` and shows `⚠️ No electives selected yet`.
 
 ```
-----------------------------------------------------------------------
-                            Plan electives
-          Must add up to 12 ECTS. Swap one if it doesn't fit
-----------------------------------------------------------------------
+---------------------------------------------------------------------------
+                              Plan electives
+---------------------------------------------------------------------------
+              12 ECTS in total, at most 6 ECTS per semester.
+        Any semester from 2 to 8 in the elective's term (HS or FS).
+                        Swap one if it doesn't fit.
 
-   ╭──────────────────────────────────────────────────────────────╮
-   │                     Selected: 6/12 ECTS                      │
-   │                                                              │
-   │ • German Basic A1                                S3   3 ECTS │
-   │ • Italian A1                                     S5   3 ECTS │
-   ╰──────────────────────────────────────────────────────────────╯
+Selected: 6/12 ECTS
+
+  German Basic A1                                   S3 · HS 2027     3 ECTS
+  Italian A1                                        S5 · HS 2028     3 ECTS
 
 1. Add an elective
-2. Remove an elective
+2. Move an elective
+3. Remove an elective
 0. Back
 
-❯❯ Choose an option (0-2): 1
-
-----------------------------------------------------------------------
-                              Categories
-                 Pick a category to see its electives
-----------------------------------------------------------------------
+❯❯ Choose an option (0-3): 1
 
 1. Languages (13)
-2. Technology (17)
+2. Technology (19)
 3. Business and Management (7)
 4. Job Reflection (2)
 5. Society and Culture (11)
@@ -325,51 +323,39 @@ Add or remove electives. First pick a category, then a module; each elective sho
 
 ❯❯ Choose an option (0-5): 1
 
-----------------------------------------------------------------------
-                              Languages
-                       HS = autumn, FS = spring
-            BS Basel · OL Olten · WI Windisch · ON Online
-----------------------------------------------------------------------
-
-                                                 ECTS  Term   Campus
- 1. Chinese Basic Communication A1               3     HS/FS  OL WI
- 2. Chinese Basic Communication A2               3     HS     OL
- 3. French B1-B2                                 3     HS     OL
- 4. French B2-C1                                 3     FS     OL
- 5. German Basic A1                              3     HS/FS  OL
- 6. Italian A1                                   3     HS/FS  BS WI
- 7. Italian A2                                   3     FS     WI
- 8. Japanese Basic A1.1                          3     HS/FS  BS
- 9. Russian Basic A1.1                           3     FS     WI
-10. Spanish A1                                   3     HS/FS  BS OL WI
-11. Spanish A2                                   3     HS/FS  OL WI
-12. Spanish B1                                   3     HS/FS  OL
-13. Spanish intensive course A1/A2               6     FS     OL WI
+                                                      ECTS  Term   Campus
+ 1. Chinese Basic Communication A1                    3     HS/FS  OL WI
+ ...
+ 5. German Basic A1 ✓                                 3     HS/FS  OL
+ 6. Italian A1 ✓                                      3     HS/FS  BS WI
+ ...
+10. Spanish A1                                        3     HS/FS  BS OL WI
+ ...
+13. Spanish intensive course A1/A2                    6     FS     OL WI
  0. Back
-
-❯❯ Choose an option (0-13): 14
-❗️ Please enter a number from 0 to 13
 
 ❯❯ Choose an option (0-13): 10
 
 In which semester would you like to take Spanish A1 (HS/FS)?
 
-1. Semester 4                                         FS 2028   year 2
-2. Semester 6                                         FS 2029   year 3
+1. Semester 2                                              FS 2027   year 1
+2. Semester 3                                              HS 2027   year 2
+3. Semester 4                                              FS 2028   year 2
+...
 0. Back
 
-❯❯ Choose an option (0-2): 1
-✅ Added Spanish A1 to semester 4
-   ▰▰▰▰▰▰▰▰▰▱▱▱  9/12 ECTS
+❯❯ Choose an option (0-7): 3
+
+✅ Added Spanish A1  S4 · FS 2028
+
+⏳ Electives [#########---]  9/12 ECTS
 ```
 
-Only the free semesters of the elective's season are offered: HS = autumn (3, 5), FS = spring (4, 6), and each semester holds one elective.
-The degree plan then shows the elective in that semester.
-
-When an elective doesn't fit, you can swap it for one you already have (`n` keeps your plan as it is):
+When an elective doesn't fit, the app says why and offers to swap it for one you already have (`n` keeps your plan as it is):
 
 ```
 ❯❯ Choose an option (0-13): 13
+
 ❗️ Only 3 ECTS left, that would make 15/12 ECTS
 
 ❯❯ Swap it for one of your electives? (y/n): y
@@ -377,9 +363,9 @@ When an elective doesn't fit, you can swap it for one you already have (`n` keep
 Which elective would you like to swap for Spanish intensive course
 A1/A2?
 
-1. German Basic A1                                         S3   3 ECTS
-2. Spanish A1                                              S4   3 ECTS
-3. Italian A1                                              S5   3 ECTS
+1. German Basic A1                                  S3 · HS 2027     3 ECTS
+2. Spanish A1                                       S4 · FS 2028     3 ECTS
+3. Italian A1                                       S5 · HS 2028     3 ECTS
 0. Back
 
 ❯❯ Choose an option (0-3): 2
@@ -387,97 +373,110 @@ A1/A2?
 In which semester would you like to take Spanish intensive course
 A1/A2 (FS)?
 
-1. Semester 4                                         FS 2028   year 2
-2. Semester 6                                         FS 2029   year 3
+1. Semester 2                                              FS 2027   year 1
+2. Semester 4                                              FS 2028   year 2
+3. Semester 6                                              FS 2029   year 3
+4. Semester 8                                              FS 2030   year 4
+0. Back
+
+❯❯ Choose an option (0-4): 2
+
+✅ Swapped electives
+   - Spanish A1                       S4 · FS 2028
+   + Spanish intensive course A1/A2   S4 · FS 2028
+
+💯 Electives [############]  12/12 ECTS
+```
+
+**Move** puts an elective in another semester with room. Pick the elective first, then its new semester:
+
+```
+❯❯ Choose an option (0-3): 2
+
+---------------------------------------------------------------------------
+                             Move an elective
+---------------------------------------------------------------------------
+                Pick an elective and a new semester for it
+
+1. Spanish A1                                       S4 · FS 2028     3 ECTS
+2. Italian A1                                       S5 · HS 2028     3 ECTS
 0. Back
 
 ❯❯ Choose an option (0-2): 1
-✅ Swapped electives
-   - Spanish A1                       S4
-   + Spanish intensive course A1/A2   S4
-   ▰▰▰▰▰▰▰▰▰▰▰▰  12/12 ECTS
-```
 
-### Step 8: Check my plan
+In which semester would you like to take Spanish A1 (HS/FS)?
 
-Checks your current plan and prints one line per problem, or confirms that the plan is complete.
-
-```
-----------------------------------------------------------------------
-                              Plan check
-----------------------------------------------------------------------
-
-❗️ Electives: 9/12 ECTS — 3 ECTS missing
-
-❯❯ 1 warning. Press Enter to return
-```
-
-When nothing is wrong:
-
-```
-----------------------------------------------------------------------
-                              Plan check
-----------------------------------------------------------------------
-
-✅ Your plan is complete (180/180 ECTS)
-
-❯❯ Press Enter to return
-```
-
-### Step 9: Personal roadmap
-
-Shows your personal 180-ECTS roadmap per semester, with your specialisation and electives in place, plus a total progress bar toward 180 ECTS. The percentage and the bar length are rounded down (177/180 shows as 98%, and a 20-character bar holds 19 `#`).
-
-```
-----------------------------------------------------------------------
-                               Roadmap
-----------------------------------------------------------------------
-
-Semester 1
-  Applied Mathematics 1                       Foundation       3 ECTS
-  Statistics 1                                Foundation       3 ECTS
-  Principles of Management                    Business Admin.  6 ECTS
-  Digital Business                            BIT              6 ECTS
-  Programming Foundations                     IT               6 ECTS
+1. Semester 2                                              FS 2027   year 1
+2. Semester 3                                              HS 2027   year 2
+3. Semester 5                                              HS 2028   year 3
 ...
+0. Back
 
-Semesters 6-8 (specialisation)
-  Digital Trust modules                                       36 ECTS
+❯❯ Choose an option (0-6): 2
 
-Electives
-  French B2-C1                                Elective         3 ECTS
-  German Basic A1                             Elective         3 ECTS
-  Spanish A2                                  Elective         3 ECTS
-  Electives: 9/12 ECTS — 3 ECTS missing
+✅ Moved Spanish A1  S4 · FS 2028  ──→  S3 · HS 2027
 
-Total  [###################-]  177/180 ECTS (98%)
-
-❯❯ Press Enter to return
+⏳ Electives [######------]  6/12 ECTS
 ```
 
-### Step 10: Save plan
-
-Saves your plan to `my_plan.json` so it's there next time you start the app.
+**Remove** takes an elective out of the plan straight away:
 
 ```
+❯❯ Choose an option (0-3): 3
+
+---------------------------------------------------------------------------
+                            Remove an elective
+---------------------------------------------------------------------------
+
+Selected: 6/12 ECTS
+
+1. Spanish A1                                       S3 · HS 2027     3 ECTS
+2. Italian A1                                       S5 · HS 2028     3 ECTS
+0. Back
+
+❯❯ Choose an option (0-2): 1
+
+✅ Removed Spanish A1  S3 · HS 2027
+
+⏳ Electives [###---------]  3/12 ECTS
+```
+
+### Step 8: Save plan
+
+Saves your plan to `my_plan.json` so it's there next time you start the app (Step 2).
+
+```
+❯❯ Choose an option (0-2): 2
+
 ✅ Plan saved to my_plan.json
 ```
 
-### Step 11: Exit
+### Step 9: Exit
 
-If you changed something since the last save, the app offers to save first.
+If you changed something since the last save, the app offers to save first. Then it shows where your plan stands.
 
 ```
-❯❯ Choose an option (0-7): 0
+❯❯ Choose an option (0-2): 0
 
 ❯❯ You have unsaved changes. Save now? (y/n): y
+
 ✅ Plan saved to my_plan.json
 
-                Thanks for using the BIT Study Planner
-                Good luck with your studies at FHNW 🍀
+---------------------------------------------------------------------------
+
+                             Your plan so far
+
+                       Specialisation  Digital Trust
+                       Electives       12/12 ECTS
+                       Degree          180/180 ECTS
+
+                  Thanks for using the BIT Study Planner
+                  Good luck with your studies at FHNW 🍀
+
+---------------------------------------------------------------------------
 ```
 
-> **Note:** Electives come from the FHNW module descriptions (HS26 and FS27), limited to regular BIT and language courses. The official rule allows 2, 3, 5 or 6 ECTS; the values here are still rounded to 3/6 pending the source data. Specialisation modules are placeholders following the programme's recommended structure (30 core + 6 flexible, per the BIT administration); the official lists are expected early 2027.
+> **Note:** Electives come from the FHNW module descriptions (HS26 and FS27), limited to regular BIT and language courses. The official rule allows 2, 3, 5 or 6 ECTS; the values here are still rounded to 3/6 pending the source data. Specialisation modules are placeholders following the module overview (6 modules × 6 ECTS = 36 ECTS: two in autumn, semester 7, and four in spring, semesters 6 and 8) and are marked `"provisional": true` in `data/specialisations.json`; the official lists are expected early 2027.
 
 ## Sources
 
