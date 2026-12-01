@@ -1,6 +1,6 @@
 {
   "info": {
-    "note": "Placeholder structure per Sandra Koller (Head of BIT Brugg-Windisch, 2026-10-15): specialisation module structures are still being finalised with the coordinators; final lists (names, ECTS, semesters) are expected early 2027, in time for module registration. Modules below follow the recommended placeholder pattern 6 + 6 + 6 + 6 + 3 + 3 = 30 ECTS; the remaining 6 ECTS come from modules of other specialisations, or from a Job Reflection (6 ECTS) for part-time students working >=50% continuously — only one Job Reflection can count toward specialisation credits. Mark these modules as provisional in the app."
+    "note": "Placeholder structure per Sandra Koller (Head of BIT Brugg-Windisch, 2026-10-15): specialisation module structures are still being finalised with the coordinators; final lists (names, ECTS, semesters) are expected early 2027, in time for module registration. Modules below follow the module overview: 6 modules x 6 ECTS = 36 ECTS, two autumn modules in semester 7 and four spring modules in semesters 6 and 8. Mark these modules as provisional in the app."
   },
   "specialisations": [
     {
@@ -42,14 +42,14 @@
         },
         {
           "name": "BADS Module 5",
-          "ects": 3,
-          "semester": "autumn",
+          "ects": 6,
+          "semester": "spring",
           "mandatory": false,
           "provisional": true
         },
         {
           "name": "BADS Module 6",
-          "ects": 3,
+          "ects": 6,
           "semester": "spring",
           "mandatory": false,
           "block_week": true,
@@ -110,14 +110,14 @@
         },
         {
           "name": "Business AI",
-          "ects": 3,
-          "semester": "autumn",
+          "ects": 6,
+          "semester": "spring",
           "mandatory": false,
           "provisional": true
         },
         {
           "name": "Technology Management",
-          "ects": 3,
+          "ects": 6,
           "semester": "spring",
           "mandatory": false,
           "block_week": true,
@@ -177,14 +177,14 @@
         },
         {
           "name": "DT Module 5",
-          "ects": 3,
-          "semester": "autumn",
+          "ects": 6,
+          "semester": "spring",
           "mandatory": false,
           "provisional": true
         },
         {
           "name": "DT Module 6",
-          "ects": 3,
+          "ects": 6,
           "semester": "spring",
           "mandatory": false,
           "block_week": true,
