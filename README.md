@@ -476,7 +476,7 @@ If you changed something since the last save, the app offers to save first. Then
 ---------------------------------------------------------------------------
 ```
 
-> **Note:** Electives come from the FHNW module descriptions (HS26 and FS27), limited to regular BIT and language courses. The official rule allows 2, 3, 5 or 6 ECTS; the values here are still rounded to 3/6 pending the source data. Specialisation modules are placeholders following the module overview (6 modules × 6 ECTS = 36 ECTS: two in autumn, semester 7, and four in spring, semesters 6 and 8) and are marked `"provisional": true` in `data/specialisations.json`; the official lists are expected early 2027.
+> **Note:** Electives come from the FHNW module descriptions (HS26 and FS27): regular BIT courses, language courses. The official rule allows 2, 3, 5 or 6 ECTS; some values here are from the old curriculum and are rounded to 3/6 pending the source data.. Specialisation modules are placeholders following the module overview (6 modules × 6 ECTS = 36 ECTS: two in autumn, semester 7, and four in spring, semesters 6 and 8) and are marked `"provisional": true` in `data/specialisations.json`; the official lists are expected early 2027.
 
 ## Sources
 

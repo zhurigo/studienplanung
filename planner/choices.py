@@ -77,7 +77,7 @@ def choose_specialisation(plan, specialisations):
     # Stay in this menu until the student chooses one or picks 0
     while True:
         # 2. Show the current choice and the list, the current one marked as selected
-        show_header("Specialisation", "Your specialisation fills semesters 6 to 8 with 30 ECTS.\nPick one to see its modules and careers, then choose it.")
+        show_header("Specialisation", "Your specialisation fills semesters 6 to 8 with 36 ECTS.\nPick one to see its modules and careers, then choose it.")
         options = []
         for specialisation in specialisations:
             if specialisation.id == plan.specialisation_id:
