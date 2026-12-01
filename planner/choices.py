@@ -27,7 +27,7 @@ from planner.models import ELECTIVE_SEMESTERS, fits_term
 from planner.prompts import ask_menu, ask_yes_no, pause
 from planner.rules import MAX_ELECTIVE_ECTS_PER_SEMESTER, REQUIRED_ELECTIVE_ECTS, progress_bar
 from planner.styling import (
-    BOLD, COMPLETE_MARK, DIM, GROUP_COLOURS, INCOMPLETE_MARK, NOTE_MARK, RESET, SUCCESS_MARK,
+    BOLD, COMPLETE_MARK, DIM, GROUP_COLOURS, INCOMPLETE_MARK, LABEL_WIDTH, NOTE_MARK, RESET, SUCCESS_MARK,
     ects, fit, selected, wrap,
     show_bullet, show_header, show_kept, show_row, show_semester, show_success, show_warning,
 )
@@ -130,11 +130,11 @@ def term(semester):
 
 
 def ects_note(plan, detail=""):
-    """Bottom of the message: optional detail, then the electives bar (💯 at 12 ECTS, ⏳ before)."""
+    """End of the message: optional detail on the same line, then the electives bar (💯 at 12 ECTS, ⏳ before)."""
     used = plan.total_elective_ects()
     note = ""
     if detail != "":
-        note = f"\n   {DIM}{detail}{RESET}"
+        note = f"  {DIM}{detail}{RESET}"
     mark = INCOMPLETE_MARK
     if used >= REQUIRED_ELECTIVE_ECTS:
         mark = COMPLETE_MARK
@@ -166,11 +166,11 @@ def show_selected(plan):
 
 
 def chosen_options(plan):
-    """One line per elective in the plan: name, semester and ECTS."""
+    """One line per elective in the plan: name, semester with its term and ECTS."""
     options = []
     for elective in electives_by_semester(plan):
-        semester = f"S{plan.semester_of(elective.id)}"
-        options.append((elective.name, f"{semester:<4}{ects(elective.ects)}"))
+        semester = term(plan.semester_of(elective.id))
+        options.append((elective.name, f"{semester:<{LABEL_WIDTH}}{ects(elective.ects)}"))
     return options
 
 
@@ -399,7 +399,7 @@ def move_elective(plan):
 
     # 4. Move it and show from where to where
     plan.move_elective(elective.id, semester)
-    change = f"{term(current)} → {term(semester)}"
+    change = f"{term(current)}  ──→  {term(semester)}"
     show_success(f"Moved {BOLD}{elective.name}{RESET}{ects_note(plan, change)}")
 
 
