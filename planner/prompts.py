@@ -14,7 +14,7 @@ The colours, headers and messages are in styling.py
 The error messages live only here, so the wording is the same in every menu
 """
 
-from planner.styling import APP_WIDTH, ARROW, RESET, fit, show_warning
+from planner.styling import APP_WIDTH, ARROW, ORANGE, RESET, fit, show_warning
 
 
 # --- Basic questions ---
@@ -23,7 +23,8 @@ def ask_number(prompt, low, high):
     """Ask until the user types a whole number from low to high"""
     while True:
         print()
-        answer = input(f"{ARROW}{prompt}").strip()
+        answer = input(f"{ARROW}{prompt}{ORANGE}").strip()
+        print(RESET, end="")
         # isdecimal() first, so int() never gets text like "abc" or "²"
         # (isdigit() lets "²" through, and int("²") crashes)
         if answer.isdecimal():
@@ -40,7 +41,8 @@ def ask_yes_no(prompt):
     """Ask until the user types y or n. Adds " (y/n): " to the question"""
     while True:
         print()
-        answer = input(f"{ARROW}{prompt} (y/n): ").strip().lower()
+        answer = input(f"{ARROW}{prompt} (y/n): {ORANGE}").strip().lower()
+        print(RESET, end="")
         if answer == "y":
             return True
         if answer == "n":
@@ -51,7 +53,8 @@ def ask_yes_no(prompt):
 def pause():
     """Wait for Enter so the screen can be read"""
     print()
-    input(f"{ARROW}Press Enter to return")
+    input(f"{ARROW}Press Enter to return{ORANGE}")
+    print(RESET, end="")
 
 
 # --- Menus ---

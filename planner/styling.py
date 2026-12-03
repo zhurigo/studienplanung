@@ -6,6 +6,7 @@ The look of every screen: colours, widths, headers and messages
 # --- Colours ---
 
 GREEN = "\033[32m"        # the ❯❯ arrow
+ORANGE = "\033[38;5;215m" # what the user types after a prompt
 BOLD = "\033[1m"
 ITALIC = "\033[3m"
 DIM = "\033[2m"           # less important text, like the description under a header
@@ -64,7 +65,7 @@ def fit(left, right="", width=APP_WIDTH):
 
 def visible(text):
     """The text without colour codes, to measure how wide it looks on screen"""
-    for code in [GREEN, BOLD, ITALIC, DIM, RESET]:
+    for code in [GREEN, ORANGE, BOLD, ITALIC, DIM, RESET]:
         text = text.replace(code, "")
     return text
 
