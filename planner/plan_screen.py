@@ -45,8 +45,10 @@ def show_plan_screen(plan, modules, groups, specialisations, electives):
         show_plan_problems(plan, specialisations, electives)
 
         # 4. The menu: 1. Filter, 2. Specialisation, 3. Electives, 0. Back
+        # Only 0. Back here: one level in, Back already is the main menu
         print()
-        number = ask_menu(["Filter", "Specialisation", "Electives"])
+        number = ask_menu(["Filter", "Specialisation", "Electives"],
+                          main_menu=False)
         if number == 0:
             return
         elif number == 1:
