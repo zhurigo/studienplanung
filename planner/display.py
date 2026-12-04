@@ -5,8 +5,8 @@ Owner: Angelica (Browse)
 
 User stories:
   1. See all modules per semester                       (Step 4)
-  2. Filter modules by group                            (Step 4)
-  3. See a specialisation's details                     (Step 5)
+  2. Filter modules by group                            (Step 5)
+  3. See a specialisation's details                     (Step 6)
 
 US1 (show_degree_plan) and US2 (filter_by_group) are here. US2 also lists the
 student's chosen electives and specialisation modules under their groups.
@@ -195,17 +195,17 @@ def filter_by_group(modules, groups, plan=None, specialisations=None):
     if selected_group["name"] == "Electives":
         if plan is None or not plan.electives:
             show_header("Electives")
-            print("No electives have been selected yet.")
+            print("No electives have been selected yet")
         else:
             show_header("Electives", f"{plan.total_elective_ects()} ECTS")
             for elective in plan.electives:
                 semester = plan.semester_of(elective.id)
-                semester_text = f"S{semester} " if semester is not None else ""
-                print(f"  {semester_text}{elective.name}  {ects(elective.ects)}")
+                semester_text = f"S{semester}  " if semester is not None else ""
+                print("  " + fit(f"{semester_text}{elective.name}",  ects(elective.ects), APP_WIDTH - 2))
         pause()
         return
     if selected_group["name"] == "Specialisation":
-        chosen_specialisation = None 
+        chosen_specialisation = None
         if plan is not None and specialisations is not None:
             for specialisation in specialisations:
                 if specialisation.id == plan.specialisation_id:
@@ -213,12 +213,12 @@ def filter_by_group(modules, groups, plan=None, specialisations=None):
 
         if chosen_specialisation is None:
             show_header("Specialisation")
-            print("No electives have been selected yet.")
+            print("No specialisation has been selected yet")
         else:
             show_header(chosen_specialisation.name, f"{selected_group["ects"]} ECTS")
             for semester, modules_in_semester in place_specialisation(chosen_specialisation).items():
                 for module in modules_in_semester:
-                    print(f" S{semester} {module["name"]} {ects(module["ects"])}")
+                    print("  " + fit(f"S{semester}  {module['name']}", ects(module['ects']), APP_WIDTH - 2))
         pause()
         return
     show_header(selected_group["name"], f"{selected_group['ects']} ECTS")
