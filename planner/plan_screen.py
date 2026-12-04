@@ -50,7 +50,7 @@ def show_plan_screen(plan, modules, groups, specialisations, electives):
         if number == 0:
             return
         elif number == 1:
-            filter_by_group(modules, groups)
+            filter_by_group(modules, groups, plan, specialisations)
         elif number == 2:
             choose_specialisation(plan, specialisations)
         elif number == 3:
