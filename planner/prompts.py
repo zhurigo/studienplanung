@@ -1,17 +1,13 @@
 """
-Input helpers that every menu uses
+The input helpers every menu uses. They keep asking until the answer is valid.
 
-Basic questions:
-  ask_number   ask until the answer is a whole number in a range
-  ask_yes_no   ask until the answer is y or n
-  pause        wait for Enter, so an output screen can be read
+  ask_number   a whole number in a range
+  ask_yes_no   y or n
+  pause        wait for Enter, so a screen can be read
+  show_menu    a numbered list with 0 (Back or Exit) at the bottom
+  ask_menu     show_menu, then ask for a number
 
-Menus (built on the basic questions):
-  show_menu    print a numbered list with 0 at the bottom (Back or Exit)
-  ask_menu     show_menu with 0. Back (or Exit), then ask for a number
-
-The colours, headers and messages are in styling.py
-The error messages live only here, so the wording is the same in every menu
+The error messages are only here, so every menu words them the same way.
 """
 
 from planner.styling import APP_WIDTH, ARROW, ORANGE, RESET, fit, show_warning
@@ -25,8 +21,7 @@ def ask_number(prompt, low, high):
         print()
         answer = input(f"{ARROW}{prompt}{ORANGE}").strip()
         print(RESET, end="")
-        # isdecimal() first, so int() never gets text like "abc" or "²"
-        # (isdigit() lets "²" through, and int("²") crashes)
+        # isdecimal(), not isdigit(): int() would crash on "²"
         if answer.isdecimal():
             number = int(answer)
             if number >= low and number <= high:
@@ -71,7 +66,7 @@ def show_menu(options, last_option):
     # "10. " takes digits + 2 characters, the rest is for the option
     width = APP_WIDTH - digits - 2
 
-    # Show the options, counting from 1 and keeping 0 as the last option
+    # 1, 2, 3 ... then 0 at the bottom
     number = 0
     for option in options:
         number = number + 1
@@ -89,7 +84,7 @@ def show_menu(options, last_option):
 
 
 def ask_menu(options, note="", last_option="Back"):
-    """Show options with 0. Back (or 0. Exit in the main menu) and ask for one"""
+    """Show the menu and return the number the user picks (0 = Back or Exit)"""
     highest = show_menu(options, last_option)
     if note != "":
         print(f"\n{note}")

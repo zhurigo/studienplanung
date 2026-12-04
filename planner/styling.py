@@ -39,7 +39,7 @@ LABEL_WIDTH = 16
 # In front of every question
 ARROW = f"{GREEN}❯❯{RESET} "
 
-# In front of each message, use the show_ functions below instead of printing them
+# In front of each message, printed by the show_ functions below
 WARNING_MARK = "❗️ "
 SUCCESS_MARK = "✅ "
 KEPT_MARK = "🔒 "

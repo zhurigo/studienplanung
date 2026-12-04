@@ -1,5 +1,5 @@
 """
-The menus where the student makes choices.
+The menus where the student chooses a specialisation and electives.
 
 Owner: Thalita (Plan)
 
@@ -9,17 +9,12 @@ User stories:
   5. Add an elective: first pick a category, then a module  (Step 7)
   6. Remove, move or swap an elective                       (Step 7)
 
-US3 and US4 share one view, so they sit together in one section: the list of
-specialisations, then the details of the one picked (show_specialisation_details,
-written by Angelica for US3), then the choice (US4).
+US3 and US4 share one screen, so both live here.
+show_specialisation_details was written by Angelica for US3.
 
-Checks:
-  - menu numbers in range, y/n only y or n      (prompts.py)
-  - no duplicate electives, max 12 ECTS,
-    max 6 ECTS per semester, the right term     (models.py)
-
-This file only asks the questions and shows the answers.
-Colours and messages are in styling.py.
+This file asks the questions and shows the answers. The rules are checked
+elsewhere: the typed input in prompts.py, the plan rules (no duplicates,
+max 12 ECTS, max 6 ECTS per semester, the right term) in models.py.
 """
 
 from planner.display import place_specialisation, semester_label
@@ -47,7 +42,7 @@ def show_specialisation_details(specialisation):
     """US3: the focus, the modules per semester and the careers of one specialisation."""
     show_header(specialisation.name, wrap(specialisation.focus))
 
-    # 1. The modules, sorted into semesters 6 to 8 by place_specialisation (display.py)
+    # 1. The modules per semester, 6 to 8
     colour = GROUP_COLOURS["Specialisation"]
     placed = place_specialisation(specialisation)
     for semester in placed:
@@ -76,7 +71,7 @@ def choose_specialisation(plan, specialisations):
 
     # Stay in this menu until the student chooses one or picks 0
     while True:
-        # 2. Show the current choice and the list, the current one marked as selected
+        # 2. The list, with the current one marked ✓
         show_header("Specialisation", "Your specialisation fills semesters 6 to 8 with 36 ECTS.\nPick one to see its modules and careers, then choose it.")
         options = []
         for specialisation in specialisations:
@@ -85,7 +80,7 @@ def choose_specialisation(plan, specialisations):
             else:
                 options.append(specialisation.name)
 
-        # 3. Ask for a valid number, 0 goes back to the degree plan
+        # 3. Ask for a number, 0 goes back
         note = ""
         if current is None:
             note = f"{NOTE_MARK}No specialisation selected yet"
@@ -130,7 +125,7 @@ def term(semester):
 
 
 def ects_note(plan, detail=""):
-    """End of the message: optional detail on the same line, then the electives bar (💯 at 12 ECTS, ⏳ before)."""
+    """The end of a success message: the detail, then the electives progress bar."""
     used = plan.total_elective_ects()
     note = ""
     if detail != "":
@@ -186,9 +181,9 @@ def ask_chosen_elective(plan):
 # --- US5 + US6: plan electives ---
 
 def plan_electives(plan, electives_by_category):
-    """Stories 5 and 6: add, move or remove electives until the student picks 0."""
+    """US5 + US6: add, move or remove electives until the student picks 0."""
     while True:
-        # 1. Show the counter
+        # 1. The rules, then the electives chosen so far
         show_header("Plan electives", f"{REQUIRED_ELECTIVE_ECTS} ECTS in total, at most {MAX_ELECTIVE_ECTS_PER_SEMESTER} ECTS per semester.\n"
                     "Any semester from 2 to 8 in the elective's term (HS or FS).\n"
                     "Swap one if it doesn't fit.")
@@ -221,7 +216,7 @@ def plan_electives(plan, electives_by_category):
 # --- US5: add an elective ---
 
 def add_elective(plan, electives_by_category):
-    """Story 5: pick a category, then an elective to add to the plan."""
+    """US5: pick a category, then an elective to add to the plan."""
     # Stay here until the student picks 0 in the categories
     while True:
         # 1. Ask for a category, 0 goes back to Plan electives
@@ -229,7 +224,7 @@ def add_elective(plan, electives_by_category):
         if category is None:
             return
 
-        # Stay in this category until the student picks 0, so they can add more or try again
+        # Stay in the category, so the student can add several in a row
         while True:
             # 2. Ask for an elective, 0 goes back to the categories
             elective = ask_elective(plan, electives_by_category[category], category, "HS = autumn, FS = spring")
@@ -275,7 +270,7 @@ def ask_elective(plan, electives, title, description):
     for elective in electives:
         campus_width = max(campus_width, len(campus_codes(elective)))
 
-    # 2. One line per elective, the columns line up under the dim column names
+    # 2. One line per elective, lined up under the column names
     options = []
     for elective in electives:
         columns = f"{elective.ects:<4}  {elective.semester:<5}  {campus_codes(elective):<{campus_width}}"
@@ -293,7 +288,7 @@ def ask_elective(plan, electives, title, description):
 
 
 def try_to_add(plan, elective):
-    """Story 5: add the elective, or say why it can't be added."""
+    """US5: add the elective, or say why it can't be added."""
     # 1. Already in the plan: say so and add nothing
     if plan.has_elective(elective.id):
         show_warning(f"{elective.name} is already in your plan")
@@ -330,7 +325,7 @@ def try_to_add(plan, elective):
 
 def free_semesters(plan, elective, without=None):
     """Semesters in the elective's term that still have room (max 6 ECTS).
-    The elective in without (swapped out or moved) doesn't count."""
+    without: an elective being moved or swapped out, so it isn't counted."""
     free = []
     for semester in ELECTIVE_SEMESTERS:
         if fits_term(elective, semester) and plan.fits_semester(elective, semester, without):
@@ -358,7 +353,7 @@ def ask_semester(elective, semesters):
 # --- US6: remove, move or swap an elective ---
 
 def remove_elective(plan):
-    """Story 6: remove an elective from the plan."""
+    """US6: remove an elective from the plan."""
     # 1. Pick the elective, 0 goes back
     show_header("Remove an elective")
     print(f"{BOLD}{selected_line(plan)}{RESET}")
@@ -374,7 +369,7 @@ def remove_elective(plan):
 
 
 def move_elective(plan):
-    """Story 6: move an elective to another semester with room for it."""
+    """US6: move an elective to another semester with room for it."""
     # 1. Pick the elective, 0 goes back
     show_header("Move an elective", "Pick an elective and a new semester for it")
     elective = ask_chosen_elective(plan)
@@ -404,7 +399,7 @@ def move_elective(plan):
 
 
 def offer_swap(plan, elective):
-    """Story 6: the new elective doesn't fit, so offer to swap it for one in the plan."""
+    """US6: the new elective doesn't fit, so offer to swap it for one in the plan."""
     # 1. Ask first, n changes nothing
     if not ask_yes_no("Swap it for one of your electives?"):
         show_kept("No change was made to your electives")

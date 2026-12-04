@@ -8,14 +8,15 @@ User stories:
   2. Filter modules by group                            (Step 4)
   3. See a specialisation's details                     (Step 5)
 
-US1 (show_degree_plan) and US2 (filter_by_group) are here.
+US1 (show_degree_plan) and US2 (filter_by_group) are here. US2 also lists the
+student's chosen electives and specialisation modules under their groups.
 US3 (show_specialisation_details) is in choices.py, next to choose_specialisation,
 so both specialisation parts are in one place.
 
 Added by Thalita (Plan), so the degree plan shows the student's choices:
-  - US4: the chosen specialisation's modules in semesters 6 to 8  (place_specialisation)
-  - US5: the chosen electives in the semester the student picked  (place_electives)
-  - US5: semester names like 'HS 2027'                            (semester_label)
+  place_specialisation   the specialisation's modules in semesters 6 to 8  (US4)
+  place_electives        each elective in the semester picked for it        (US5)
+  semester_label         semester names like 'HS 2027'                      (US5)
 """
 
 from planner.models import ELECTIVE_SEMESTERS
@@ -96,7 +97,7 @@ def show_degree_plan(modules, groups, plan=None, specialisations=None):
     # The name column fills the rest of the row, so the table is as wide as the header
     width = APP_WIDTH - 2 - LABEL_WIDTH - len(ects(0))
 
-    # The ECTS per semester for the semester headings (Thalita, US5)
+    # ECTS per semester for the headings (Thalita, US5)
     semester_ects = {}
     for semester in range(1, 9):
         semester_ects[semester] = 0
@@ -155,6 +156,7 @@ def filter_by_group(modules, groups, plan=None, specialisations=None):
     """US2: let the student pick a group and show only its modules.
 
     Each module shows its semester, name and ECTS, e.g. 'S3  Enterprise Systems  3 ECTS'.
+    Electives and Specialisation show the student's own choices from the plan.
     0 goes back without showing anything. After the list, wait for Enter.
     """
     # 1. One option per group, with its total ECTS on the right
