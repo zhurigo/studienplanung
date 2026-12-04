@@ -151,7 +151,7 @@ def show_degree_plan(modules, groups, plan=None, specialisations=None):
 
 # --- US2: filter the modules by group ---
 
-def filter_by_group(modules, groups):
+def filter_by_group(modules, groups, plan=None, specialisations=None):
     """US2: let the student pick a group and show only its modules.
 
     Each module shows its semester, name and ECTS, e.g. 'S3  Enterprise Systems  3 ECTS'.
@@ -168,6 +168,35 @@ def filter_by_group(modules, groups):
 
     # 2. The modules of that group, in the order of the degree plan
     selected_group = groups[number - 1]
+    if selected_group["name"] == "Electives":
+        if plan is None or not plan.electives:
+            show_header("Electives")
+            print("No electives have been selected yet.")
+        else:
+            show_header("Electives", f"{plan.total_elective_ects()} ECTS")
+            for elective in plan.electives:
+                semester = plan.semester_of(elective.id)
+                semester_text = f"S{semester} " if semester is not None else ""
+                print(f"  {semester_text}{elective.name}  {ects(elective.ects)}")
+        pause()
+        return
+    if selected_group["name"] == "Specialisation":
+        chosen_specialisation = None 
+        if plan is not None and specialisations is not None:
+            for specialisation in specialisations:
+                if specialisation.id == plan.specialisation_id:
+                    chosen_specialisation = specialisation
+
+        if chosen_specialisation is None:
+            show_header("Specialisation")
+            print("No electives have been selected yet.")
+        else:
+            show_header(chosen_specialisation.name, f"{selected_group["ects"]} ECTS")
+            for semester, modules_in_semester in place_specialisation(chosen_specialisation).items():
+                for module in modules_in_semester:
+                    print(f" S{semester} {module["name"]} {ects(module["ects"])}")
+        pause()
+        return
     show_header(selected_group["name"], f"{selected_group['ects']} ECTS")
     for module in modules:
         if module.group == selected_group["name"]:
