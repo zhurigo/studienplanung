@@ -149,20 +149,20 @@ Swapping is done by removing an elective and adding another in its place — the
 
 - **AC1** — _Valid plan: everything is filled in and consistent_
   - **Given** a current plan with a known specialisation, 12/12 elective ECTS and no duplicate electives
-  - **When** I choose "Check my plan"
-  - **Then** the app shows no warnings and confirms "Your plan is complete (180/180 ECTS)."
+  - **When** I open the degree plan
+  - **Then** the app shows no warnings and confirms "Your plan is complete (180/180 ECTS)"
 - **AC2** — _Missing pieces: no specialisation, or fewer than 12 elective ECTS_
   - **Given** a current plan with no specialisation and 9/12 elective ECTS
-  - **When** I choose "Check my plan"
-  - **Then** the app prints one line per problem, e.g. "No specialisation chosen." and "Electives: 9/12 ECTS — 3 ECTS missing."
+  - **When** I open the degree plan
+  - **Then** the app prints one line per problem, e.g. "No specialisation chosen" and "Electives: 9/12 ECTS — 3 ECTS missing"
 - **AC3** — _Unknown ids: `my_plan.json` was hand-edited to an id that is not in `data/`_
   - **Given** a current plan that references a specialisation id or an elective id not present in the data files
-  - **When** I choose "Check my plan"
+  - **When** I open the degree plan
   - **Then** each unknown id is reported as a warning (e.g. "Unknown elective id: LANG-XX") and the app continues without crashing
 - **AC4** — _Duplicates and over-limit: the plan lists the same elective twice, or more than 12 elective ECTS_
   - **Given** a current plan with one elective listed twice, or 15/12 elective ECTS
-  - **When** I choose "Check my plan"
-  - **Then** the app warns "Elective listed twice: Spanish A1" and/or "Electives: 15/12 ECTS — 3 ECTS over the limit."
+  - **When** I open the degree plan
+  - **Then** the app warns "Elective listed twice: Spanish A1" and/or "Electives: 15/12 ECTS — 3 ECTS over the limit"
 
 ### US8: Save and load my plan
 
@@ -177,7 +177,7 @@ Swapping is done by removing an elective and adding another in its place — the
 - **AC2** — _Load: the app starts and a saved plan exists_
   - **Given** a valid `my_plan.json` exists from a previous session
   - **When** I start the app and answer `y` to "A saved plan was found. Load it? (y/n):"
-  - **Then** my specialisation and electives are restored and shown, e.g. "Plan loaded: Digital Trust, 2 electives (6/12 ECTS)."
+  - **Then** my specialisation and electives are restored and shown: "✅ Plan loaded", then the specialisation, the elective ECTS (e.g. "Electives: 6/12 ECTS") and each elective with its semester
 - **AC3** — _Error case: no saved file yet, or the file is damaged_
   - **Given** there is no `my_plan.json`, or the file exists but is damaged or unreadable
   - **When** I start the app

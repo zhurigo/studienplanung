@@ -1,6 +1,6 @@
 # studienplanung — BIT Study Planner
 
-An interactive command-line tool that helps FHNW Business Information Technology (BIT) students choose a specialisation and 12 ECTS of electives, then generates a personal 180-ECTS study roadmap.
+An interactive command-line tool that helps FHNW Business Information Technology (BIT) students choose a specialisation and 12 ECTS of electives, then shows the whole degree plan and the progress towards 180 ECTS.
 
 ## The problem
 
@@ -22,8 +22,8 @@ In the BIT programme you pick one of three specialisations and 12 ECTS of electi
 | Console application (interactive, with input validation)          | Graphical or web interface                                        |
 | Browsing the degree plan, filtered by group                       | Questionnaire-based specialisation suggestion (planned after MVP) |
 | Choosing one specialisation and 12 ECTS of electives              | Languages of instruction other than English                       |
-| Full 180-ECTS roadmap per semester that updates with every change | Official specialisation modules (names are placeholders)          |
-| Plan check and personal roadmap                                   | Multiple users or accounts                                        |
+| Degree plan per semester that updates with every change           | Official specialisation modules (names are placeholders)          |
+| Plan check and progress towards 180 ECTS                          | Multiple users or accounts                                        |
 | Save / load of a single plan (`my_plan.json`)                     |                                                                   |
 
 ## How to run
@@ -73,6 +73,12 @@ The app uses only the Python standard library.
 | Thalita dos Reis  | `ThalitadosReis` | Plan           | 4, 5, 6      |
 | Hugo Antero       | `zhurigo`        | Check and save | 7, 8, 9      |
 
+## Project management
+
+The team plans and tracks its work on a shared **Microsoft Loop task board**: one row per task, with the columns Task · Owner · Deadline · Progress. Every task, fix and discussion point goes on the board, and each member updates their own tasks. The board is the team's single to-do list.
+
+Board: [studienplanung tasks (Microsoft Loop)](https://loop.cloud.microsoft/p/eyJ3Ijp7InUiOiJodHRwczovL2ZobnczNjUuc2hhcmVwb2ludC5jb20vP25hdj1jejBsTWtZbVpEMWlJVEJUYmpabGRUVTNPVEEyUTJrdExYQnVVRzF2V2tWNmIzbzFhUzFzYkVwUGRGOTRRV1V0WTA5M1NrcFZWMWRZVW5GcVowMVNTbGgyYVdGWFNUWXlNekFtWmowd01WbExRbGMyU0U5R1dGcE9WMGd6V1VJeVJrVXpXRFpWUWxaUVVVeFlXVGRKSm1NOUptWnNkV2xrUFRFJTNEIiwiciI6ZmFsc2V9LCJwIjp7InUiOiJodHRwczovL2ZobnczNjUuc2hhcmVwb2ludC5jb20vOmZsOi9yL2NvbnRlbnRzdG9yYWdlL0NTUF83YWZhMjlkMS03YmVlLTRlZjctODI4Yi1lZmE5OWNmOWE4NjQvRG9rdW1lbnRiaWJsaW90aGVrL0xvb3BBcHBEYXRhL1VudGl0bGVkLmxvb3A_ZD13ODY4ZmVhYWE5YzQ3NDVhYzkxZmI0ZDA4MWQxNzg2ZmEmY3NmPTEmd2ViPTEmbmF2PWN6MGxNa1pqYjI1MFpXNTBjM1J2Y21GblpTVXlSa05UVUY4M1lXWmhNamxrTVMwM1ltVmxMVFJsWmpjdE9ESTRZaTFsWm1FNU9XTm1PV0U0TmpRbVpEMWlJVEJUYmpabGRUVTNPVEEyUTJrdExYQnVVRzF2V2tWNmIzbzFhUzFzYkVwUGRGOTRRV1V0WTA5M1NrcFZWMWRZVW5GcVowMVNTbGgyYVdGWFNUWXlNekFtWmowd01WbExRbGMyU0U1TE5VdElXVTFTTkRSV1VrTmFSRFl5VGtKQlQxSlFRbGd5Sm1NOUpUSkdKbVpzZFdsa1BURW1ZVDFNYjI5d1FYQndKbkE5SlRRd1pteDFhV1I0SlRKR2JHOXZjQzF3WVdkbExXTnZiblJoYVc1bGNnJTNEJTNEIiwiciI6ZmFsc2V9LCJpIjp7ImkiOiI2MTUyNmI0OS0zZWE0LTRlZmYtYTVlYy02MTc2MWJmYTcwNTQifX0) (needs an FHNW Microsoft 365 login and an invitation to the board)
+
 ## User roles
 
 | Role    | Description           |
@@ -93,7 +99,7 @@ Each team member implements three user stories. The last column shows which cour
 | Thalita (Plan)        | 6   | As a student, I want to remove or swap an elective so that I can change my plan.                                                                                                     | Input validation              |
 | Hugo (Check and save) | 7   | As a student, I want the app to check my current plan (built in the app or loaded from `my_plan.json`) and warn me about problems, so that I can fix them before I finalise my plan. | Data validation               |
 | Hugo (Check and save) | 8   | As a student, I want to save and load my plan so that it is there next time.                                                                                                         | File writing and reading      |
-| Hugo (Check and save) | 9   | As a student, I want to see my personal 180-ECTS roadmap per semester, with my specialisation and electives in place, so that I can see how my choices fit into my studies.          | Interactive                   |
+| Hugo (Check and save) | 9   | As a student, I want to see how far my plan is towards the 180 ECTS of the degree, so that I can see at a glance how much is still open.                                             | Interactive                   |
 
 ## Project requirements
 
