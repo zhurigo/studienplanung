@@ -9,7 +9,9 @@ import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
-from planner.prompts import ask_number, ask_yes_no, pause
+from planner.prompts import (
+    MainMenu, ask_menu, ask_number, ask_yes_no, pause
+)
 
 
 class PromptWordingTests(unittest.TestCase):
@@ -50,6 +52,53 @@ class PromptWordingTests(unittest.TestCase):
         self.assertIsNone(result)
         self.assertEqual(mocked.call_count, 1)
         self.assertIn("Press Enter to return", mocked.call_args.args[0])
+
+
+class MainMenuOptionTests(unittest.TestCase):
+    """0. Back goes one level up, 00. Main menu only in deeper menus."""
+
+    def test_sub_menu_shows_double_zero(self):
+        with patch("builtins.input", return_value="1"):
+            with redirect_stdout(io.StringIO()) as output:
+                answer = ask_menu(["Filter"])
+
+        self.assertEqual(answer, 1)
+        self.assertIn("0. Back", output.getvalue())
+        self.assertIn("00. Main menu", output.getvalue())
+
+    def test_double_zero_raises_main_menu(self):
+        with patch("builtins.input", return_value="00"):
+            with redirect_stdout(io.StringIO()):
+                with self.assertRaises(MainMenu):
+                    ask_menu(["Filter"])
+
+    def test_zero_still_goes_back(self):
+        with patch("builtins.input", return_value="0"):
+            with redirect_stdout(io.StringIO()):
+                answer = ask_menu(["Filter"])
+
+        self.assertEqual(answer, 0)
+
+    def test_without_main_menu_double_zero_is_rejected(self):
+        # The main menu and the degree plan screen: 00 is not 0. Exit
+        with patch("builtins.input", side_effect=["00", "1"]):
+            with redirect_stdout(io.StringIO()) as output:
+                answer = ask_menu(["View degree plan"], last_option="Exit",
+                                  main_menu=False)
+
+        self.assertEqual(answer, 1)
+        self.assertNotIn("00. Main menu", output.getvalue())
+        self.assertIn("Please enter a number from 0 to 1",
+                      output.getvalue())
+
+    def test_ask_number_alone_rejects_double_zero(self):
+        # int("00") is 0, so without the check 00 would count as 0
+        with patch("builtins.input", side_effect=["00", "0"]) as mocked:
+            with redirect_stdout(io.StringIO()):
+                answer = ask_number("Pick: ", 0, 3)
+
+        self.assertEqual(answer, 0)
+        self.assertEqual(mocked.call_count, 2)
 
 
 if __name__ == "__main__":
