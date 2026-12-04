@@ -495,7 +495,5 @@ studienplanung is not AI generated and every member can explain their own code. 
 
 ## License
 
-License
-
 © 2026 Angelica Bertalli, Thalita dos Reis, Hugo Antero. All rights reserved.
 The source is public for assessment in the FHNW Programming Foundations module. No permission is granted to use, copy, modify or distribute it.
