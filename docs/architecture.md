@@ -39,7 +39,7 @@ flowchart TB
 
         subgraph middle["Middle layer: business rules"]
             direction LR
-            models["models.py<br/>StudentPlan<br/>choose_specialisation<br/>add_elective, remove_elective, move_elective<br/>fill_missing_semesters"]
+            models["models.py<br/>StudentPlan<br/>choose_specialisation<br/>add_elective, remove_elective, move_elective"]
             rules["rules.py<br/>check_plan, plan_total<br/>progress_line (US9)"]
             service["plan_service.py<br/>load_catalogue, load_saved_plan<br/>save_current_plan<br/>electives_by_category"]
         end
@@ -68,7 +68,6 @@ flowchart TB
     choices --> models
     main -->|"app start, 2 save, 0 exit"| service
     screen -->|"electives_by_category"| service
-    service -->|"fill_missing_semesters"| models
     service --> loader
     service --> storage
     loader -->|"reads"| catalogue

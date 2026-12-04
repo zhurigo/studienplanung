@@ -173,7 +173,7 @@ Swapping is done by removing an elective and adding another in its place — the
 - **AC1** — _Save: the user saves_
   - **Given** I have chosen the specialisation "Digital Trust" (id `DT`) and two electives
   - **When** I choose "Save plan"
-  - **Then** the app writes `my_plan.json` containing the specialisation id and the ids of both electives, and confirms "Plan saved to my_plan.json."
+  - **Then** the app writes `my_plan.json` containing the specialisation id, the ids of both electives and the semester picked for each, and confirms "Plan saved to my_plan.json"
 - **AC2** — _Load: the app starts and a saved plan exists_
   - **Given** a valid `my_plan.json` exists from a previous session
   - **When** I start the app and answer `y` to "A saved plan was found. Load it? (y/n):"
@@ -181,7 +181,7 @@ Swapping is done by removing an elective and adding another in its place — the
 - **AC3** — _Error case: no saved file yet, or the file is damaged_
   - **Given** there is no `my_plan.json`, or the file exists but is damaged or unreadable
   - **When** I start the app
-  - **Then** a missing file starts quietly with an empty plan, a damaged file shows "Could not read my_plan.json — starting with an empty plan.", and the app continues without crashing in either case. A file that is not valid JSON counts as damaged; a file that is valid JSON but contains unknown ids still loads, and US7 reports the problem
+  - **Then** a missing file starts quietly with an empty plan, a damaged file shows "Could not read my_plan.json — starting with an empty plan", and the app continues without crashing in either case. A file that is not valid JSON counts as damaged, and so does a file with an elective that has no semester from 2 to 8; a file that is valid JSON but contains unknown ids still loads, and US7 reports the problem
 - **AC4** — _Unsaved changes on exit: the user quits with changes not yet saved_
   - **Given** I have changed my plan since the last save and choose "Exit"
   - **When** I am asked "You have unsaved changes. Save now? (y/n):"
