@@ -5,7 +5,7 @@ Owner: whole team
 
 User stories brought together here:
   US1. See all modules per semester                (Step 4)
-  US2. Filter modules by group                     (Step 4)
+  US2. Filter modules by group                     (Step 5)
   US4. Choose a specialisation                     (Step 6)
   US5. Add an elective                             (Step 7)
   US6. Remove, move or swap an elective            (Step 7)

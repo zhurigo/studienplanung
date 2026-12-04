@@ -3,8 +3,8 @@ Checking the plan and showing the progress towards 180 ECTS.
 
 Owner: Hugo (Check and save)
 User stories:
-  7. Check my plan and list every problem            (Step 8)
-  9. Progress towards 180 ECTS                       (Step 9)
+  7. Check my plan and list every problem            (Step 4)
+  9. Progress towards 180 ECTS                       (Step 4)
 
 US7 checks — return warning texts; an empty list means the plan is OK:
   - a specialisation is chosen

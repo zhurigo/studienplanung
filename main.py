@@ -11,7 +11,7 @@ What goes here:
   - Ask whether to load a saved plan                  (Step 2)
   - Main menu loop: show options 0-2, read the choice,
     call the matching function, repeat until 0        (Step 3)
-  - On exit: offer to save unsaved changes            (Step 4)
+  - On exit: offer to save unsaved changes            (Step 9)
 
 Keep this file short, the menu only calls functions from the planner package
 """
@@ -166,7 +166,7 @@ def main():
     while True:
         choice = ask_main_menu()
 
-        # Exit: offer to save first if something changed (Step 4)
+        # Exit: offer to save first if something changed (Step 9)
         if choice == 0:
             if unsaved and ask_yes_no("You have unsaved changes. Save now?"):
                 try:

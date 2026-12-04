@@ -4,7 +4,7 @@ The middle layer between main.py and the files.
 Owner: Hugo (Check and save)
 User stories:
   5. Plan electives: group the electives by category for the menu
-  8. Save the plan to my_plan.json and load it next time (Steps 2, 10 and 11)
+  8. Save the plan to my_plan.json and load it next time (Steps 2, 8 and 9)
 
 main.py calls these functions instead of data_loader and storage, so the
 menu never reaches the files directly (see docs/architecture.md).

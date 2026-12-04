@@ -3,7 +3,7 @@ Saving and loading the student's plan.
 
 Owner: Hugo (Check and save)
 User story:
-  8. Save the plan to my_plan.json and load it next time (Steps 2, 10 and 11)
+  8. Save the plan to my_plan.json and load it next time (Steps 2, 8 and 9)
 Course criterion: file processing (writing and reading)
 
 What goes here:
