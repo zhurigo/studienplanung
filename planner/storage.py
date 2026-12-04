@@ -65,8 +65,8 @@ def load_plan(electives, path=PLAN_FILE):
 
     Returns None when there is no saved plan yet. Raises StorageError when
     the file exists but cannot be used. Unknown elective ids are kept as
-    placeholder Electives so US7 can report them. Files saved before semesters
-    could be picked load without them (main.py files them in)
+    placeholder Electives so US7 can report them. An elective without a
+    semester counts as damaged.
     """
     path = Path(path)
     if not path.exists():
@@ -90,7 +90,7 @@ def load_plan(electives, path=PLAN_FILE):
             specialisation_id, str):
         raise _damaged()
 
-    # Plans saved before semesters could be picked have no such field
+    # The semester picked for each elective id
     semesters = data.get("elective_semesters", {})
     if not isinstance(semesters, dict):
         raise _damaged()
@@ -117,11 +117,11 @@ def load_plan(electives, path=PLAN_FILE):
                 campus=[],
             ))
 
-        # Put back semester picked for this elective if there is one
-        if elective_id in semesters:
-            semester = semesters[elective_id]
-            # Electives can only be taken in semesters 2 to 8
-            if not isinstance(semester, int) or semester not in ELECTIVE_SEMESTERS:
-                raise _damaged()
-            plan.elective_semesters[elective_id] = semester
+        # Every elective needs a semester, from 2 to 8
+        if elective_id not in semesters:
+            raise _damaged()
+        semester = semesters[elective_id]
+        if not isinstance(semester, int) or semester not in ELECTIVE_SEMESTERS:
+            raise _damaged()
+        plan.elective_semesters[elective_id] = semester
     return plan

@@ -133,7 +133,7 @@ class StudentPlan:
         return None
 
     def semester_elective_ects(self, semester, without=None):
-        """Elective ECTS in this semester, not counting the one swapped out."""
+        """Elective ECTS in this semester. without: an elective being moved or swapped out."""
         total = 0
         for elective in self.electives:
             if elective is not without and self.semester_of(elective.id) == semester:
@@ -143,24 +143,6 @@ class StudentPlan:
     def fits_semester(self, elective, semester, without=None):
         """True if the elective still fits in the semester's ECTS limit."""
         return self.semester_elective_ects(semester, without) + elective.ects <= MAX_ELECTIVE_ECTS_PER_SEMESTER
-
-    def fill_missing_semesters(self):
-        """Give electives without a semester (old saved plans) the first one with room.
-        HS = odd semesters, FS = even ones, HS/FS = any. If none has room, the first one of its term."""
-        for elective in self.electives:
-            if elective.id not in self.elective_semesters:
-                # the semesters 2 to 8 in its term
-                options = []
-                for semester in ELECTIVE_SEMESTERS:
-                    if fits_term(elective, semester):
-                        options.append(semester)
-                # the first one with room (max 6 ECTS)
-                chosen = options[0]
-                for semester in options:
-                    if self.fits_semester(elective, semester):
-                        chosen = semester
-                        break
-                self.elective_semesters[elective.id] = chosen
 
     # --- US6 (Thalita) ---
 

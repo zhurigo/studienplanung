@@ -20,13 +20,8 @@ def load_catalogue():
 
 
 def load_saved_plan(electives, path=PLAN_FILE):
-    """Return the saved plan with a semester for every elective, or None."""
-    plan = load_plan(electives, path)
-    if plan is None:
-        return None
-    # Every elective needs a semester, older plans have none yet
-    plan.fill_missing_semesters()
-    return plan
+    """Return the saved plan, or None if there is none yet."""
+    return load_plan(electives, path)
 
 
 def save_current_plan(plan, path=PLAN_FILE):
