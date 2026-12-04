@@ -36,6 +36,8 @@ class StorageTests(unittest.TestCase):
         plan = StudentPlan()
         plan.specialisation_id = "DT"
         plan.electives = [self.german, self.spanish]
+        # The app always picks a semester when it adds an elective
+        plan.elective_semesters = {"LANG-DE-A1": 3, "LANG-ES-A1": 4}
         return plan
 
     def write_plan_file(self, data):
@@ -63,16 +65,29 @@ class StorageTests(unittest.TestCase):
         self.assertEqual(loaded.elective_semesters,
                          {"LANG-DE-A1": 6, "LANG-ES-A1": 4})
 
-    def test_old_file_without_semesters_loads(self):
+    def test_file_without_semesters_raises(self):
+        # Every save since 03.11 writes a semester for each elective,
+        # so a file without them is old or hand-edited: it counts as damaged
         self.write_plan_file({
             "version": 1,
             "specialisation": "DT",
             "electives": ["LANG-DE-A1"],
         })
 
-        loaded = load_plan(self.catalogue, self.path)
+        with self.assertRaises(StorageError):
+            load_plan(self.catalogue, self.path)
 
-        self.assertEqual(loaded.elective_semesters, {})
+    def test_one_elective_without_semester_raises(self):
+        # German has a semester, Spanish has none
+        self.write_plan_file({
+            "version": 1,
+            "specialisation": "DT",
+            "electives": ["LANG-DE-A1", "LANG-ES-A1"],
+            "elective_semesters": {"LANG-DE-A1": 4},
+        })
+
+        with self.assertRaises(StorageError):
+            load_plan(self.catalogue, self.path)
 
     def test_semester_out_of_range_raises(self):
         self.write_plan_file({
@@ -99,6 +114,7 @@ class StorageTests(unittest.TestCase):
             "version": 1,
             "specialisation": "DT",
             "electives": ["LANG-XX"],
+            "elective_semesters": {"LANG-XX": 3},
         })
 
         loaded = load_plan(self.catalogue, self.path)
@@ -112,6 +128,7 @@ class StorageTests(unittest.TestCase):
             "version": 1,
             "specialisation": "DT",
             "electives": ["LANG-DE-A1", "LANG-DE-A1"],
+            "elective_semesters": {"LANG-DE-A1": 3},
         })
 
         loaded = load_plan(self.catalogue, self.path)

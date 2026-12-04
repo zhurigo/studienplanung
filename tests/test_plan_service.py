@@ -5,7 +5,6 @@ Owner: Hugo (Check and save)
 Run with:  python -m unittest discover tests
 """
 
-import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -17,7 +16,7 @@ from planner.plan_service import (
 
 
 class PlanServiceTests(unittest.TestCase):
-    """US5 and US8: the service loads, completes and saves the plan."""
+    """US5 and US8: the service loads and saves the plan."""
 
     def setUp(self):
         # A throwaway folder per test, so the real my_plan.json is never used
@@ -33,21 +32,6 @@ class PlanServiceTests(unittest.TestCase):
 
     def test_no_saved_plan_returns_none(self):
         self.assertIsNone(load_saved_plan(self.catalogue, self.path))
-
-    def test_old_plan_gets_a_semester_for_every_elective(self):
-        # A file saved before semesters could be picked
-        self.path.write_text(json.dumps({
-            "version": 1,
-            "specialisation": "DT",
-            "electives": ["LANG-DE-A1", "SOC-ETH"],
-        }), encoding="utf-8")
-
-        loaded = load_saved_plan(self.catalogue, self.path)
-
-        # Each gets the first semester from 2 that fits its term and
-        # still has room (max 6 ECTS): 3 + 3 both fit in semester 2
-        self.assertEqual(loaded.elective_semesters,
-                         {"LANG-DE-A1": 2, "SOC-ETH": 2})
 
     def test_saved_semesters_are_kept(self):
         plan = StudentPlan()
