@@ -6,7 +6,7 @@ The look of every screen: colours, widths, headers and messages
 # --- Colours ---
 
 GREEN = "\033[32m"        # the ❯❯ arrow
-ORANGE = "\033[38;5;215m" # what the user types after a prompt
+ORANGE = "\033[38;5;215m"  # what the user types after a prompt
 BOLD = "\033[1m"
 ITALIC = "\033[3m"
 DIM = "\033[2m"           # less important text, like the description under a header
@@ -95,7 +95,9 @@ def show_row(name, label, value, colour="", style=""):
     """Print a table row: name, group label and ECTS, as wide as the header"""
     # The name column fills what the label and the ECTS leave free
     width = APP_WIDTH - 2 - LABEL_WIDTH - len(ects(0))
-    print(f"  {style}{name:<{width}}{RESET}{colour}{label:<{LABEL_WIDTH}}{RESET}{style}{ects(value)}{RESET}")
+    print(f"  {style}{name:<{width}}{RESET}"
+          f"{colour}{label:<{LABEL_WIDTH}}{RESET}"
+          f"{style}{ects(value)}{RESET}")
 
 
 def show_bullet(left, right="", style=""):

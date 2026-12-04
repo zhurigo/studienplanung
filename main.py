@@ -26,7 +26,10 @@ from planner.plan_screen import show_plan_screen
 from planner.plan_service import load_catalogue, load_saved_plan, save_current_plan
 from planner.prompts import ask_menu, ask_yes_no
 from planner.rules import REQUIRED_ELECTIVE_ECTS, TOTAL_ECTS, plan_total
-from planner.styling import APP_WIDTH, BOLD, DIM, LABEL_WIDTH, RESET, ects, fit, show_error, show_header, show_success
+from planner.styling import (
+    APP_WIDTH, BOLD, DIM, LABEL_WIDTH, RESET,
+    ects, fit, show_error, show_header, show_success,
+)
 
 
 # --- Screens ---
@@ -67,13 +70,16 @@ def plan_summary(plan, specialisations):
     if len(plan.electives) == 0:
         summary = summary + f"\n{indent}{DIM}{'Electives:':<{LABEL_WIDTH}}{RESET}{none_yet}"
     else:
-        summary = summary + f"\n{indent}{DIM}{'Electives:':<{LABEL_WIDTH}}{RESET}{total_ects}/{REQUIRED_ELECTIVE_ECTS} ECTS\n"
+        summary = (summary
+                   + f"\n{indent}{DIM}{'Electives:':<{LABEL_WIDTH}}{RESET}"
+                   + f"{total_ects}/{REQUIRED_ELECTIVE_ECTS} ECTS\n")
 
         width = APP_WIDTH - len(indent) - 2
         for elective in electives_by_semester(plan):
             semester = plan.semester_of(elective.id)
             term = f"S{semester} · {semester_label(semester)}"
-            summary = summary + f"\n{indent}  {fit(elective.name, f'{term:<{LABEL_WIDTH}}{ects(elective.ects)}', width)}"
+            right = f"{term:<{LABEL_WIDTH}}{ects(elective.ects)}"
+            summary = summary + f"\n{indent}  {fit(elective.name, right, width)}"
     return summary
 
 
@@ -137,7 +143,9 @@ def main():
         show_error(error)
         sys.exit(1)
     print()
-    print(f"Loaded {len(modules)} modules, {len(specialisations)} specialisations and {len(electives)} electives")
+    print(f"Loaded {len(modules)} modules, "
+          f"{len(specialisations)} specialisations and "
+          f"{len(electives)} electives")
 
     # Step 2: offer to load a saved plan (US8)
     try:

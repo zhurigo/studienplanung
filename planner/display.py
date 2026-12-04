@@ -21,14 +21,18 @@ Added by Thalita (Plan), so the degree plan shows the student's choices:
 
 from planner.models import ELECTIVE_SEMESTERS
 from planner.prompts import ask_menu, pause
-from planner.styling import APP_WIDTH, EMPTY, GROUP_COLOURS, LABEL_WIDTH, RESET, ects, fit, show_semester, show_header
+from planner.styling import (
+    APP_WIDTH, EMPTY, GROUP_COLOURS, LABEL_WIDTH, RESET,
+    ects, fit, show_semester, show_header,
+)
 
 
 # --- Specialisation modules in semesters 6 to 8 (Thalita, US4) ---
 
 def place_specialisation(specialisation):
     """Sort the specialisation modules into semesters 6, 7 and 8.
-    Autumn modules go in 7 (HS). Spring modules fill 6 (FS) up to 12 ECTS, the rest go in 8 (FS)."""
+    Autumn modules go in 7 (HS). Spring modules fill 6 (FS) up to 12 ECTS,
+    the rest go in 8 (FS)."""
     placed = {6: [], 7: [], 8: []}
     semester_6_ects = 0
     for module in specialisation.modules:
@@ -142,11 +146,13 @@ def show_degree_plan(modules, groups, plan=None, specialisations=None):
             colour = GROUP_COLOURS["Specialisation"]
             if chosen:
                 for module in placed[semester]:
-                    print(f"  {module['name']:<{width}}{colour}{'Specialisation':<{LABEL_WIDTH}}{RESET}"
+                    print(f"  {module['name']:<{width}}"
+                          f"{colour}{'Specialisation':<{LABEL_WIDTH}}{RESET}"
                           f"{ects(module['ects'])}")
             else:
                 # Nothing chosen: one placeholder row for the 12 ECTS slot, dim italic
-                print(f"  {EMPTY}{'(select a specialisation)':<{width}}{RESET}{colour}{'Specialisation':<{LABEL_WIDTH}}{RESET}"
+                print(f"  {EMPTY}{'(select a specialisation)':<{width}}{RESET}"
+                      f"{colour}{'Specialisation':<{LABEL_WIDTH}}{RESET}"
                       f"{EMPTY}{ects(12)}{RESET}")
 
 
@@ -202,5 +208,6 @@ def filter_by_group(modules, groups, plan=None, specialisations=None):
     show_header(selected_group["name"], f"{selected_group['ects']} ECTS")
     for module in modules:
         if module.group == selected_group["name"]:
-            print("  " + fit(f"S{module.semester}  {module.name}", ects(module.ects), APP_WIDTH - 2))
+            print("  " + fit(f"S{module.semester}  {module.name}",
+                             ects(module.ects), APP_WIDTH - 2))
     pause()

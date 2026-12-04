@@ -4,7 +4,7 @@ The menus where the student chooses a specialisation and electives.
 Owner: Thalita (Plan)
 
 User stories:
-  3. See a specialisation's details before choosing it      (Step 5)
+  3. See a specialisation's details before choosing it      (Step 6)
   4. Choose one specialisation, confirm before replacing    (Step 6)
   5. Add an elective: first pick a category, then a module  (Step 7)
   6. Remove, move or swap an elective                       (Step 7)
@@ -22,7 +22,8 @@ from planner.models import ELECTIVE_SEMESTERS, fits_term
 from planner.prompts import ask_menu, ask_yes_no, pause
 from planner.rules import MAX_ELECTIVE_ECTS_PER_SEMESTER, REQUIRED_ELECTIVE_ECTS, progress_bar
 from planner.styling import (
-    BOLD, COMPLETE_MARK, DIM, GROUP_COLOURS, INCOMPLETE_MARK, LABEL_WIDTH, NOTE_MARK, RESET, SUCCESS_MARK,
+    BOLD, COMPLETE_MARK, DIM, GROUP_COLOURS, INCOMPLETE_MARK, LABEL_WIDTH,
+    NOTE_MARK, RESET, SUCCESS_MARK,
     ects, fit, selected, wrap,
     show_bullet, show_header, show_kept, show_row, show_semester, show_success, show_warning,
 )
@@ -72,7 +73,9 @@ def choose_specialisation(plan, specialisations):
     # Stay in this menu until the student chooses one or picks 0
     while True:
         # 2. The list, with the current one marked ✓
-        show_header("Specialisation", "Your specialisation fills semesters 6 to 8 with 36 ECTS.\nPick one to see its modules and careers, then choose it.")
+        show_header("Specialisation",
+                    "Your specialisation fills semesters 6 to 8 with 36 ECTS.\n"
+                    "Pick one to see its modules and careers, then choose it.")
         options = []
         for specialisation in specialisations:
             if specialisation.id == plan.specialisation_id:
@@ -133,11 +136,16 @@ def ects_note(plan, detail=""):
     mark = INCOMPLETE_MARK
     if used >= REQUIRED_ELECTIVE_ECTS:
         mark = COMPLETE_MARK
-    return f"{note}\n\n{mark}Electives {progress_bar(used, REQUIRED_ELECTIVE_ECTS, REQUIRED_ELECTIVE_ECTS)}  {used}/{REQUIRED_ELECTIVE_ECTS} ECTS"
+    bar = progress_bar(used, REQUIRED_ELECTIVE_ECTS, REQUIRED_ELECTIVE_ECTS)
+    return (f"{note}\n\n{mark}Electives {bar}  "
+            f"{used}/{REQUIRED_ELECTIVE_ECTS} ECTS")
 
 
 def selected_line(plan):
-    """The counter text, e.g. 'Selected: 6/12 ECTS', for the plan electives and the remove screen."""
+    """The counter text, e.g. 'Selected: 6/12 ECTS'.
+
+    Used on the plan electives and the remove screen.
+    """
     return f"Selected: {plan.total_elective_ects()}/{REQUIRED_ELECTIVE_ECTS} ECTS"
 
 
@@ -184,7 +192,9 @@ def plan_electives(plan, electives_by_category):
     """US5 + US6: add, move or remove electives until the student picks 0."""
     while True:
         # 1. The rules, then the electives chosen so far
-        show_header("Plan electives", f"{REQUIRED_ELECTIVE_ECTS} ECTS in total, at most {MAX_ELECTIVE_ECTS_PER_SEMESTER} ECTS per semester.\n"
+        show_header("Plan electives",
+                    f"{REQUIRED_ELECTIVE_ECTS} ECTS in total, at most "
+                    f"{MAX_ELECTIVE_ECTS_PER_SEMESTER} ECTS per semester.\n"
                     "Any semester from 2 to 8 in the elective's term (HS or FS).\n"
                     "Swap one if it doesn't fit.")
         note = ""
@@ -227,7 +237,8 @@ def add_elective(plan, electives_by_category):
         # Stay in the category, so the student can add several in a row
         while True:
             # 2. Ask for an elective, 0 goes back to the categories
-            elective = ask_elective(plan, electives_by_category[category], category, "HS = autumn, FS = spring")
+            elective = ask_elective(plan, electives_by_category[category],
+                                    category, "HS = autumn, FS = spring")
             if elective is None:
                 break
 
@@ -273,7 +284,8 @@ def ask_elective(plan, electives, title, description):
     # 2. One line per elective, lined up under the column names
     options = []
     for elective in electives:
-        columns = f"{elective.ects:<4}  {elective.semester:<5}  {campus_codes(elective):<{campus_width}}"
+        columns = (f"{elective.ects:<4}  {elective.semester:<5}  "
+                   f"{campus_codes(elective):<{campus_width}}")
         if plan.has_elective(elective.id):
             options.append(selected(elective.name, columns))
         else:
@@ -298,9 +310,11 @@ def try_to_add(plan, elective):
     if elective.ects > plan.ects_left():
         new_total = plan.total_elective_ects() + elective.ects
         if plan.ects_left() == 0:
-            show_warning(f"You cannot add anything else, that would make {new_total}/{REQUIRED_ELECTIVE_ECTS} ECTS")
+            show_warning(f"You cannot add anything else, that would make "
+                         f"{new_total}/{REQUIRED_ELECTIVE_ECTS} ECTS")
         else:
-            show_warning(f"Only {plan.ects_left()} ECTS left, that would make {new_total}/{REQUIRED_ELECTIVE_ECTS} ECTS")
+            show_warning(f"Only {plan.ects_left()} ECTS left, that would make "
+                         f"{new_total}/{REQUIRED_ELECTIVE_ECTS} ECTS")
         offer_swap(plan, elective)
         return
 
@@ -341,7 +355,8 @@ def ask_semester(elective, semesters):
         year = (semester + 1) // 2
         options.append((f"Semester {semester}", f"{semester_label(semester)}   year {year}"))
     print()
-    print(wrap(f"In which semester would you like to take {BOLD}{elective.name}{RESET} ({elective.semester})?"))
+    print(wrap(f"In which semester would you like to take "
+               f"{BOLD}{elective.name}{RESET} ({elective.semester})?"))
     print()
     number = ask_menu(options)
     if number == 0:
@@ -418,7 +433,8 @@ def offer_swap(plan, elective):
     # 3. Still over 12 ECTS without the old one: change nothing
     new_total = plan.total_elective_ects() - old.ects + elective.ects
     if new_total > REQUIRED_ELECTIVE_ECTS:
-        show_warning(f"Swapping out {old.name}\n   would still make {new_total}/{REQUIRED_ELECTIVE_ECTS} ECTS")
+        show_warning(f"Swapping out {old.name}\n   would still make "
+                     f"{new_total}/{REQUIRED_ELECTIVE_ECTS} ECTS")
         return
 
     # 4. No semester has room for the new one: change nothing

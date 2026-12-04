@@ -25,6 +25,7 @@ from planner.rules import MAX_ELECTIVE_ECTS_PER_SEMESTER, REQUIRED_ELECTIVE_ECTS
 
 # --- Data from the files ---
 
+
 class Module:
     """One module of the degree plan (from data/modules.json)."""
 
@@ -34,7 +35,8 @@ class Module:
         self.group = group
         self.ects = ects
         self.project_based = project_based
-        
+
+
 class Specialisation:
     """One of the three specialisations (from data/specialisations.json)."""
 
@@ -142,7 +144,8 @@ class StudentPlan:
 
     def fits_semester(self, elective, semester, without=None):
         """True if the elective still fits in the semester's ECTS limit."""
-        return self.semester_elective_ects(semester, without) + elective.ects <= MAX_ELECTIVE_ECTS_PER_SEMESTER
+        used = self.semester_elective_ects(semester, without)
+        return used + elective.ects <= MAX_ELECTIVE_ECTS_PER_SEMESTER
 
     # --- US6 (Thalita) ---
 
@@ -152,7 +155,8 @@ class StudentPlan:
         for elective in self.electives:
             if elective.id == elective_id:
                 # it leaves its old semester, so it doesn't count there
-                if not fits_term(elective, semester) or not self.fits_semester(elective, semester, elective):
+                if (not fits_term(elective, semester)
+                        or not self.fits_semester(elective, semester, elective)):
                     return False
                 self.elective_semesters[elective_id] = semester
                 return True
