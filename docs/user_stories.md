@@ -187,31 +187,31 @@ Swapping is done by removing an elective and adding another in its place — the
   - **When** I am asked "You have unsaved changes. Save now? (y/n):"
   - **Then** `y` saves the plan and exits, `n` exits without saving, and the prompt is not shown at all if there is nothing unsaved
 
-### US9: Personal 180-ECTS roadmap
+### US9: Progress towards 180 ECTS
 
-> As a student, I want to see my personal 180-ECTS roadmap per semester, with my specialisation and electives in place, so that I can see how my choices fit into my studies.
+> As a student, I want to see how far my plan is towards the 180 ECTS of the degree, so that I can see at a glance how much is still open.
 
-Electives can be worth 2, 3, 5 or 6 ECTS, so the number you pick varies; the roadmap shows how much of the 12 elective ECTS is still open.
+The progress line sits on the degree plan screen (main menu "1. View degree plan"), right under the plan and above the plan check (US7). It counts the compulsory modules, the specialisation as one 36-ECTS block once one is chosen, and the chosen electives.
 
 **Acceptance criteria**
 
-- **AC1** — _Layout: the roadmap lists all 180 ECTS by semester (1–8)_
-  - **Given** a current plan
-  - **When** I choose "Roadmap"
-  - **Then** every semester is listed with its modules and ECTS, my chosen specialisation is shown as one block for semesters 6–8 (36 ECTS, since module names are provisional), and my electives are listed in their own Electives section
-- **AC2** — _Remaining electives: the open ECTS are visible_
-  - **Given** a plan with 9/12 elective ECTS
-  - **When** I open the roadmap
-  - **Then** the Electives section ends with "Electives: 9/12 ECTS — 3 ECTS missing."
-- **AC3** — _Reacts to changes: the roadmap follows the current plan_
-  - **Given** I have just changed my specialisation or an elective
-  - **When** I open the roadmap again
-  - **Then** the affected semesters reflect the change
-- **AC4** — _Progress: total ECTS toward 180 are shown, rounded down_
-  - **Given** my plan totals 177 ECTS
-  - **When** I open the roadmap
-  - **Then** the total reads "177/180 ECTS (98%)" and the progress bar length is rounded down (a 20-character bar holds 19 `#`)
-- **AC5** — _No specialisation yet: the roadmap still opens_
-  - **Given** a plan with electives but no specialisation chosen
-  - **When** I open the roadmap
-  - **Then** the specialisation semesters (6–8) read "Specialisation — not chosen yet" and the rest of the roadmap still renders
+- **AC1** — _Layout: a bar, the ECTS so far and a percentage_
+  - **Given** an empty plan (no specialisation, no electives)
+  - **When** I open the degree plan
+  - **Then** the line reads "Total [##############------] 132/180 ECTS (73%)": only the compulsory modules count so far
+- **AC2** — _Rounded down: the bar and the percentage never round up_
+  - **Given** the specialisation "Digital Trust" and 9/12 elective ECTS (177 ECTS)
+  - **When** I open the degree plan
+  - **Then** the line reads "Total [###################-] 177/180 ECTS (98%)": 98.3% shows as 98%, and the 20-character bar holds 19 `#`
+- **AC3** — _Reacts to changes: the line follows the current plan_
+  - **Given** I have just added, removed or moved an elective, or chosen a specialisation
+  - **When** I am back on the degree plan
+  - **Then** the line already shows the new total, without saving first; a complete plan reads "Total [####################] 180/180 ECTS (100%)"
+- **AC4** — _No specialisation yet: the line still shows_
+  - **Given** a plan with 9/12 elective ECTS but no specialisation chosen
+  - **When** I open the degree plan
+  - **Then** the line reads "Total [###############-----] 141/180 ECTS (78%)", and the plan check (US7) says "No specialisation chosen"
+- **AC5** — _Over 180: a hand-edited `my_plan.json` with too many electives_
+  - **Given** a loaded plan with a specialisation and 15/12 elective ECTS (183 ECTS)
+  - **When** I open the degree plan
+  - **Then** the line reads "Total [####################] 183/180 ECTS (101%)": the bar never gets longer than 20 characters, and US7 warns "Electives: 15/12 ECTS — 3 ECTS over the limit"
