@@ -236,6 +236,15 @@ Shows only the modules of one group, with their semester.
 ❯❯ Press Enter to return
 ```
 
+With no electives selected yet, the Electives filter says:
+```
+---------------------------------------------------------------------------
+                              Electives
+---------------------------------------------------------------------------
+No electives have been selected yet
+
+❯❯ Press Enter to return
+```
 ### Step 6: Specialisation (explore and choose)
 
 Exploring and choosing a specialisation happen in one view. Lists the three specialisations. Pick one to see its focus, its modules in semesters 6 to 8 and possible careers, then answer `y` to choose it; the app goes back to the degree plan with the modules in place. A specialisation is 6 modules × 6 ECTS = 36 ECTS.
