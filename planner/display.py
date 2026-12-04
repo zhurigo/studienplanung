@@ -20,10 +20,10 @@ Added by Thalita (Plan), so the degree plan shows the student's choices:
 """
 
 from planner.models import ELECTIVE_SEMESTERS
-from planner.prompts import ask_menu, pause, show_menu
+from planner.prompts import ask_menu, pause
 from planner.styling import (
-    APP_WIDTH, ARROW, EMPTY, GROUP_COLOURS, LABEL_WIDTH, RESET,
-    ects, fit, show_semester, show_header, show_warning,
+    APP_WIDTH, EMPTY, GROUP_COLOURS, LABEL_WIDTH, RESET,
+    ects, fit, show_semester, show_header
 )
 
 
@@ -170,26 +170,10 @@ def filter_by_group(modules, groups, plan=None, specialisations=None):
     for group in groups:
         options.append((group["name"], f"{group['ects']} ECTS"))
     show_header("Filter", "Pick a group to see its modules")
-    show_menu(options, "Back")
-    print("00. Main menu")
+    number = ask_menu(options)
 
-    while True:
-        print()
-        answer = input(
-            f"{ARROW}Choose an option (0-{len(options)}) or 00 for main menu: "
-        ).strip()
-
-        if answer == "00":
-            return "main_menu"
-        if answer == "0":
-            return
-        if answer.isdecimal() and 1 <= int(answer) <= len(options):
-            number = int(answer)
-            break
-
-        show_warning(
-            f"Please enter 0, 00, or a number from 1 to {len(options)}"
-        )
+    if number == 0:
+        return
     # 2. The modules of that group, in the order of the degree plan
     selected_group = groups[number - 1]
     if selected_group["name"] == "Electives":
