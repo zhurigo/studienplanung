@@ -211,14 +211,15 @@ Shows only the modules of one group, with their semester.
 ---------------------------------------------------------------------------
                       Pick a group to see its modules
 
-1. Foundation                                                       24 ECTS
-2. Business Administration                                          21 ECTS
-3. Business Information Technology                                  33 ECTS
-4. Information Technology                                           27 ECTS
-5. Student Work                                                     27 ECTS
-6. Specialisation                                                   36 ECTS
-7. Electives                                                        12 ECTS
-0. Back
+ 1. Foundation                                                       24 ECTS
+ 2. Business Administration                                          21 ECTS
+ 3. Business Information Technology                                  33 ECTS
+ 4. Information Technology                                           27 ECTS
+ 5. Student Work                                                     27 ECTS
+ 6. Specialisation                                                   36 ECTS
+ 7. Electives                                                        12 ECTS
+ 0. Back
+00. Main menu
 
 ❯❯ Choose an option (0-7): 4
 
@@ -238,13 +239,16 @@ Shows only the modules of one group, with their semester.
 
 With no electives selected yet, the Electives filter says:
 ```
+
 ---------------------------------------------------------------------------
-                              Electives
+                                 Electives
 ---------------------------------------------------------------------------
+
 No electives have been selected yet
 
 ❯❯ Press Enter to return
 ```
+
 ### Step 6: Specialisation (explore and choose)
 
 Exploring and choosing a specialisation happen in one view. Lists the three specialisations. Pick one to see its focus, its modules in semesters 6 to 8 and possible careers, then answer `y` to choose it; the app goes back to the degree plan with the modules in place. A specialisation is 6 modules × 6 ECTS = 36 ECTS.
