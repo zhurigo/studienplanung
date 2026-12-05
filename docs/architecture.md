@@ -82,7 +82,7 @@ flowchart TB
 | `planner/plan_screen.py`  | Exposed                         | whole team               | The degree plan screen: the plan, the progress line and the plan check, then the menu (filter, specialisation, electives)  |
 | `planner/display.py`      | Exposed                         | Angelica                 | Prints the degree plan by semester and filters the modules by group (US1–2)                                                |
 | `planner/choices.py`      | Exposed                         | Thalita                  | Choosing a specialisation and adding, removing, moving and swapping electives (US4–6)                                      |
-| `planner/prompts.py`      | Exposed                         | Thalita                  | Input helpers: `ask_number`, `ask_yes_no`, `ask_menu`, `pause`                                                             |
+| `planner/prompts.py`      | Exposed                         | Thalita                  | Input helpers: `ask_number`, `ask_yes_no`, `ask_menu`, `pause`. 00 raises `MainMenu`, caught in `main.py`                  |
 | `planner/styling.py`      | Exposed                         | Thalita                  | Colours, headers, success, warning and error messages, the app width                                                       |
 | `planner/rules.py`        | Middle, plus one print function | Hugo                     | Checks the plan (US7) and works out the progress towards 180 ECTS (US9). `show_plan_problems` is the only part that prints |
 | `planner/models.py`       | Middle                          | whole team, then Thalita | `Module`, `Specialisation`, `Elective` and `StudentPlan` with its own rules (max 6 elective ECTS per semester, term fits)  |

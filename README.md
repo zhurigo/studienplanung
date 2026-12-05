@@ -150,7 +150,7 @@ If a saved plan (`my_plan.json`) exists, the app asks whether to load it and sho
 
 ### Step 3: Main menu
 
-The main menu comes back after every action.
+The main menu comes back after every action. In every menu, `0` goes back one level (on the main menu it exits). Menus two or more levels deep also offer `00` to jump straight back to the main menu; changes that are not saved yet stay in the plan.
 
 ```
 ---------------------------------------------------------------------------
@@ -256,10 +256,11 @@ Exploring and choosing a specialisation happen in one view. Lists the three spec
          Your specialisation fills semesters 6 to 8 with 36 ECTS.
          Pick one to see its modules and careers, then choose it.
 
-1. Business Analytics and Data Science
-2. Digital Business Management
-3. Digital Trust
-0. Back
+ 1. Business Analytics and Data Science
+ 2. Digital Business Management
+ 3. Digital Trust
+ 0. Back
+00. Main menu
 
 ⚠️  No specialisation selected yet
 
@@ -322,19 +323,21 @@ Selected: 6/12 ECTS
   German Basic A1                                   S3 · HS 2027     3 ECTS
   Italian A1                                        S5 · HS 2028     3 ECTS
 
-1. Add an elective
-2. Move an elective
-3. Remove an elective
-0. Back
+ 1. Add an elective
+ 2. Move an elective
+ 3. Remove an elective
+ 0. Back
+00. Main menu
 
 ❯❯ Choose an option (0-3): 1
 
-1. Languages (13)
-2. Technology (19)
-3. Business and Management (7)
-4. Job Reflection (2)
-5. Society and Culture (11)
-0. Back
+ 1. Languages (13)
+ 2. Technology (19)
+ 3. Business and Management (7)
+ 4. Job Reflection (2)
+ 5. Society and Culture (11)
+ 0. Back
+00. Main menu
 
 ❯❯ Choose an option (0-5): 1
 
@@ -348,16 +351,18 @@ Selected: 6/12 ECTS
  ...
 13. Spanish intensive course A1/A2                    6     FS     OL WI
  0. Back
+00. Main menu
 
 ❯❯ Choose an option (0-13): 10
 
 In which semester would you like to take Spanish A1 (HS/FS)?
 
-1. Semester 2                                              FS 2027   year 1
-2. Semester 3                                              HS 2027   year 2
-3. Semester 4                                              FS 2028   year 2
-...
-0. Back
+ 1. Semester 2                                             FS 2027   year 1
+ 2. Semester 3                                             HS 2027   year 2
+ 3. Semester 4                                             FS 2028   year 2
+ ...
+ 0. Back
+00. Main menu
 
 ❯❯ Choose an option (0-7): 3
 
@@ -378,21 +383,23 @@ When an elective doesn't fit, the app says why and offers to swap it for one you
 Which elective would you like to swap for Spanish intensive course
 A1/A2?
 
-1. German Basic A1                                  S3 · HS 2027     3 ECTS
-2. Spanish A1                                       S4 · FS 2028     3 ECTS
-3. Italian A1                                       S5 · HS 2028     3 ECTS
-0. Back
+ 1. German Basic A1                                 S3 · HS 2027     3 ECTS
+ 2. Spanish A1                                      S4 · FS 2028     3 ECTS
+ 3. Italian A1                                      S5 · HS 2028     3 ECTS
+ 0. Back
+00. Main menu
 
 ❯❯ Choose an option (0-3): 2
 
 In which semester would you like to take Spanish intensive course
 A1/A2 (FS)?
 
-1. Semester 2                                              FS 2027   year 1
-2. Semester 4                                              FS 2028   year 2
-3. Semester 6                                              FS 2029   year 3
-4. Semester 8                                              FS 2030   year 4
-0. Back
+ 1. Semester 2                                             FS 2027   year 1
+ 2. Semester 4                                             FS 2028   year 2
+ 3. Semester 6                                             FS 2029   year 3
+ 4. Semester 8                                             FS 2030   year 4
+ 0. Back
+00. Main menu
 
 ❯❯ Choose an option (0-4): 2
 
@@ -413,19 +420,21 @@ A1/A2 (FS)?
 ---------------------------------------------------------------------------
                 Pick an elective and a new semester for it
 
-1. Spanish A1                                       S4 · FS 2028     3 ECTS
-2. Italian A1                                       S5 · HS 2028     3 ECTS
-0. Back
+ 1. Spanish A1                                      S4 · FS 2028     3 ECTS
+ 2. Italian A1                                      S5 · HS 2028     3 ECTS
+ 0. Back
+00. Main menu
 
 ❯❯ Choose an option (0-2): 1
 
 In which semester would you like to take Spanish A1 (HS/FS)?
 
-1. Semester 2                                              FS 2027   year 1
-2. Semester 3                                              HS 2027   year 2
-3. Semester 5                                              HS 2028   year 3
-...
-0. Back
+ 1. Semester 2                                             FS 2027   year 1
+ 2. Semester 3                                             HS 2027   year 2
+ 3. Semester 5                                             HS 2028   year 3
+ ...
+ 0. Back
+00. Main menu
 
 ❯❯ Choose an option (0-6): 2
 
@@ -445,9 +454,10 @@ In which semester would you like to take Spanish A1 (HS/FS)?
 
 Selected: 6/12 ECTS
 
-1. Spanish A1                                       S3 · HS 2027     3 ECTS
-2. Italian A1                                       S5 · HS 2028     3 ECTS
-0. Back
+ 1. Spanish A1                                      S3 · HS 2027     3 ECTS
+ 2. Italian A1                                      S5 · HS 2028     3 ECTS
+ 0. Back
+00. Main menu
 
 ❯❯ Choose an option (0-2): 1
 
