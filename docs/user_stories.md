@@ -43,17 +43,17 @@ Acceptance criteria are written as _Given ⟨situation⟩, when ⟨action⟩, th
 **Acceptance criteria**
 
 - **AC1** — _Happy path: a valid group number is entered_
-  - **Given** the degree plan is displayed
+  - **Given** I chose "1. Filter" on the degree plan
   - **When** I choose 4 (IT)
   - **Then** I only see the IT modules with their semester and ECTS
 - **AC2** — _Invalid input: a number outside the menu, or text instead of a number_
-  - **Given** the degree plan is shown
+  - **Given** I chose "1. Filter" on the degree plan
   - **When** I enter a wrong number (e.g. `9`) or text (e.g. `abc`)
-  - **Then** I see the message "Please enter a number from 1 to 7." and I can try again
+  - **Then** I see the message "Please enter a number from 0 to 7" and I can try again
 - **AC3**
-  - **Given** the degree plan is shown
+  - **Given** I chose "1. Filter" on the degree plan
   - **When** I press Enter without typing anything
-  - **Then** the filter is skipped and the degree plan stays on screen; `0` returns to the main menu
+  - **Then** I see "Please enter a number from 0 to 7" and I can try again; `0` returns to the degree plan and `00` to the main menu
 
 ### US3: Explore the specialisations
 
@@ -62,17 +62,17 @@ Acceptance criteria are written as _Given ⟨situation⟩, when ⟨action⟩, th
 **Acceptance criteria**
 
 - **AC1** — _Happy path: the user picks a specialisation_
-  - **Given** I am in "Explore specialisations"
+  - **Given** I am in "Specialisation"
   - **When** I choose `3`
   - **Then** I can see the Digital Trust specialisation with its ECTS, semesters, modules and career options
 - **AC2** — _Invalid input: a number outside 0-3_
-  - **Given** I am in "Explore specialisations"
+  - **Given** I am in "Specialisation"
   - **When** I enter a number that is not between 0 and 3, or I enter text
-  - **Then** the app shows "Please enter a number from 0 to 3." and asks me to try again
+  - **Then** the app shows "Please enter a number from 0 to 3" and asks me to try again
 - **AC3** — _Going back: the user enters 0_
-  - **Given** I am in "Explore specialisations"
+  - **Given** I am in "Specialisation"
   - **When** I enter `0`
-  - **Then** I will go back to the main menu
+  - **Then** I go back to the degree plan; `00` goes to the main menu
 
 ## Thalita — Plan
 
@@ -84,10 +84,10 @@ Acceptance criteria are written as _Given ⟨situation⟩, when ⟨action⟩, th
 
 - **AC1**
   - **Given** I haven't picked a specialisation yet
-  - **When** I type `3` in "Choose specialisation"
-  - **Then** Digital Trust gets saved in my plan, and next time I get to open the menu it will show up as my current choice
+  - **When** I type `3` in "Specialisation", see the details and answer `y` to "Choose Digital Trust as your specialisation? (y/n):"
+  - **Then** Digital Trust is stored in my plan, and the next time I open "Specialisation" it is marked as my current choice
 - **AC2**
-  - **Given** I'm in "Choose specialisation"
+  - **Given** I'm in "Specialisation"
   - **When** I type something wrong, like a word or an option that is not available, e.g. `5`
   - **Then** the app will tell me to enter a number from 0 to 3 and let me try again, and nothing in my plan changes
 - **AC3**
@@ -103,12 +103,12 @@ Acceptance criteria are written as _Given ⟨situation⟩, when ⟨action⟩, th
 
 - **AC1**
   - **Given** I have 6 of 12 ECTS of electives so far
-  - **When** I add a 3-ECTS elective, e.g. Spanish A1
+  - **When** I add a 3-ECTS elective, e.g. Spanish A1, and pick a semester for it
   - **Then** it is added and the counter goes up to 9/12
 - **AC2**
   - **Given** I have 9 of 12 ECTS
   - **When** I try to add a 6-ECTS elective
-  - **Then** the app doesn't add it and shows me why: `That would make 15/12 ECTS — you can add at most 3 more ECTS.` The counter stays at 9/12
+  - **Then** the app doesn't add it and shows me why: "Only 3 ECTS left, that would make 15/12 ECTS", then offers to swap it for one of my electives (US6 AC4). The counter stays at 9/12
 - **AC3**
   - **Given** I'm looking at the electives in a category
   - **When** I type a number that isn't on the list or pick one I already have
@@ -128,15 +128,15 @@ Swapping is done by removing an elective and adding another in its place — the
   - **Then** it is removed from my plan and the counter will update to 3/12
 - **AC2**
   - **Given** I don't have any electives yet
-  - **When** I go to "Remove an elective"
-  - **Then** the app tells me `You have no electives to remove.` and takes me back to the electives menu
+  - **When** I choose "3. Electives" on the degree plan
+  - **Then** "Plan electives" only offers "1. Add an elective" and shows "No electives selected yet"; Move and Remove appear once I have an elective
 - **AC3**
   - **Given** I have Spanish A1 (3 ECTS) in my plan and I'm at 9/12
   - **When** I swap Spanish A1 for the Spanish intensive course A1/A2 (6 ECTS) by removing it and adding the intensive course
   - **Then** Spanish A1 is replaced by the intensive course and the counter goes up to 12/12
 - **AC4**
   - **Given** I have Spanish A1 (3 ECTS) in my plan and I'm at 9/12
-  - **When** I try to add the Spanish intensive course A1/A2 (6 ECTS), answer `y` to `Swap Spanish intensive course A1/A2 for one of your electives? (y/n):` and pick Spanish A1
+  - **When** I try to add the Spanish intensive course A1/A2 (6 ECTS), answer `y` to "Swap it for one of your electives? (y/n):", pick Spanish A1 and then a free semester
   - **Then** Spanish A1 is replaced by the intensive course and the counter goes up to 12/12; `n` keeps my plan as it was
 
 ## Hugo — Check and save
