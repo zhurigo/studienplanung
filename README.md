@@ -211,13 +211,13 @@ Shows only the modules of one group, with their semester.
 ---------------------------------------------------------------------------
                       Pick a group to see its modules
 
- 1. Foundation                                                       24 ECTS
- 2. Business Administration                                          21 ECTS
- 3. Business Information Technology                                  33 ECTS
- 4. Information Technology                                           27 ECTS
- 5. Student Work                                                     27 ECTS
- 6. Specialisation                                                   36 ECTS
- 7. Electives                                                        12 ECTS
+ 1. Foundation                                                      24 ECTS
+ 2. Business Administration                                         21 ECTS
+ 3. Business Information Technology                                 33 ECTS
+ 4. Information Technology                                          27 ECTS
+ 5. Student Work                                                    27 ECTS
+ 6. Specialisation                                                  36 ECTS
+ 7. Electives                                                       12 ECTS
  0. Back
 00. Main menu
 
@@ -238,8 +238,8 @@ Shows only the modules of one group, with their semester.
 ```
 
 With no electives selected yet, the Electives filter says:
-```
 
+```
 ---------------------------------------------------------------------------
                                  Electives
 ---------------------------------------------------------------------------
